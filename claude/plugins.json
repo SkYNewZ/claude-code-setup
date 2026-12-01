@@ -1,0 +1,80 @@
+{
+  "marketplaces": {
+    "claude-plugins-official": {
+      "source": "github",
+      "repo": "anthropics/claude-plugins-official"
+    },
+    "superwhisper": {
+      "source": "github",
+      "repo": "superultrainc/superwhisper-claude-code"
+    },
+    "claude-code-warp": {
+      "source": "github",
+      "repo": "warpdotdev/claude-code-warp"
+    },
+    "marketingskills": {
+      "source": "github",
+      "repo": "coreyhaines31/marketingskills"
+    },
+    "thedotmack": {
+      "source": "github",
+      "repo": "thedotmack/claude-mem"
+    },
+    "ui-ux-pro-max-skill": {
+      "source": "github",
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    "ponytail": {
+      "source": "github",
+      "repo": "DietrichGebert/ponytail"
+    },
+    "claude-video": {
+      "source": "github",
+      "repo": "bradautomates/claude-video"
+    },
+    "openai-codex": {
+      "source": "github",
+      "repo": "openai/codex-plugin-cc"
+    },
+    "cloudflare": {
+      "source": "github",
+      "repo": "cloudflare/skills"
+    },
+    "brag": {
+      "source": "github",
+      "repo": "latent-spaces/brag"
+    },
+    "floorplan": {
+      "source": "github",
+      "repo": "haydenschmitty/floorplan"
+    },
+    "claude-code-mods": {
+      "source": "github",
+      "repo": "karanb192/claude-code-mods"
+    },
+    "i-have-adhd": {
+      "source": "github",
+      "repo": "ayghri/i-have-adhd"
+    }
+  },
+  "plugins": [
+    "brag@brag",
+    "cache-tax@claude-code-mods",
+    "claude-md-management@claude-plugins-official",
+    "claude-mem@thedotmack",
+    "cloudflare@cloudflare",
+    "codex@openai-codex",
+    "floorplan@floorplan",
+    "frontend-design@claude-plugins-official",
+    "gopls-lsp@claude-plugins-official",
+    "i-have-adhd@i-have-adhd",
+    "marketing-skills@marketingskills",
+    "ponytail@ponytail",
+    "rust-analyzer-lsp@claude-plugins-official",
+    "superpowers@claude-plugins-official",
+    "superwhisper@superwhisper",
+    "typescript-lsp@claude-plugins-official",
+    "ui-ux-pro-max@ui-ux-pro-max-skill",
+    "watch@claude-video"
+  ]
+}

@@ -1,0 +1,1 @@
+{ "name": "daily-pace", "version": "1.0.0", "description": "Barre du rythme journalier (quota hebdomadaire Max / 7) au-dessus du prompt, dans Claude Code Desktop.", "types": "./types/index.d.ts" }

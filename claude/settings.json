@@ -1,0 +1,381 @@
+{
+  "cleanupPeriodDays": 90,
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "CLAUDE_CODE_SUBAGENT_EFFORT": "medium",
+    "CLAUDE_CODE_PLUGIN_DIRS": "__CLAUDE_DIR__/mods/daily-pace:__CLAUDE_DIR__/mods/tc001-pace"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "allow": [
+      "Bash(* --help *)",
+      "Bash(man *)",
+      "Bash(* --version)",
+      "Bash(pwd)",
+      "Bash(which *)",
+      "Bash(echo *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(jq *)",
+      "Bash(wc *)",
+      "Bash(go *)",
+      "Bash(gofmt *)",
+      "Bash(goimports *)",
+      "Bash(golangci-lint *)",
+      "Bash(gopls *)",
+      "Bash(air *)",
+      "Bash(npm *)",
+      "Bash(bun *)",
+      "Bash(ng *)",
+      "Bash(pnpm *)",
+      "Bash(yarn *)",
+      "Bash(playwright-cli *)",
+      "Bash(make *)",
+      "Bash(docker *)",
+      "Bash(kubectl *)",
+      "Bash(helm *)",
+      "Bash(terraform *)",
+      "Bash(tofu *)",
+      "Bash(ansible *)",
+      "Bash(ssh-keygen *)",
+      "Bash(rm -rf /tmp/*)",
+      "Bash(rm -f /tmp/*)",
+      "Bash(glab mr note create:*)",
+      "Bash(rg *)",
+      "Bash(fd *)",
+      "Bash(gh pr checks --watch *)",
+      "Bash(gh run watch *)",
+      "mcp__visualize",
+      "mcp__ccd_turn",
+      "mcp__ccd_view",
+      "mcp__ccd_session"
+    ],
+    "deny": [
+      "Bash(terraform destroy *)",
+      "Bash(tofu destroy *)"
+    ],
+    "defaultMode": "auto",
+    "ask": [
+      "Bash(docker system prune*)",
+      "Bash(docker volume prune*)",
+      "Bash(docker volume rm *)",
+      "Bash(gh * pr merge*)",
+      "Bash(gh * release create*)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(gh pr merge *)",
+      "Bash(gh pr merge)",
+      "Bash(gh release create *)",
+      "Bash(git * clean *)",
+      "Bash(git * push * +*)",
+      "Bash(git * push * -f*)",
+      "Bash(git * push * refs/tags/*)",
+      "Bash(git * push * v*.*.*)",
+      "Bash(git * push *--follow-tags*)",
+      "Bash(git * push *--force*)",
+      "Bash(git * push *--tags*)",
+      "Bash(git * push -f*)",
+      "Bash(git * reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git push * +*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * refs/tags/*)",
+      "Bash(git push * v*.*.*)",
+      "Bash(git push *--follow-tags*)",
+      "Bash(git push *--force*)",
+      "Bash(git push *--tags*)",
+      "Bash(git push -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(glab api *merge_requests/*/merge*)",
+      "Bash(glab mr merge *)",
+      "Bash(glab mr merge)",
+      "Bash(helm * uninstall *)",
+      "Bash(helm delete *)",
+      "Bash(helm uninstall *)",
+      "Bash(kubectl * delete *)",
+      "Bash(kubectl delete *)",
+      "Bash(terraform * apply*)",
+      "Bash(terraform apply*)",
+      "Bash(tofu * apply*)",
+      "Bash(tofu apply*)",
+      "mcp__*-*-*-*-*__send_message",
+      "mcp__*__accept_merge_request",
+      "mcp__*__merge_merge_request",
+      "mcp__*__merge_pull_request",
+      "mcp__*__send-batch-emails",
+      "mcp__*__send-broadcast",
+      "mcp__*__send-email",
+      "mcp__*__send-inbox-draft",
+      "mcp__*__send-new-inbox-email",
+      "mcp__*__stripe_api_write",
+      "mcp__ccd_pr__set_auto_merge",
+      "mcp__claude_ai_Gmail__send_message",
+      "mcp__dokploy-mcp__*-activate",
+      "mcp__dokploy-mcp__*-add*",
+      "mcp__dokploy-mcp__*-assign*",
+      "mcp__dokploy-mcp__*-bulkAssign",
+      "mcp__dokploy-mcp__*-cancel*",
+      "mcp__dokploy-mcp__*-change*",
+      "mcp__dokploy-mcp__*-clean*",
+      "mcp__dokploy-mcp__*-clear*",
+      "mcp__dokploy-mcp__*-complete*",
+      "mcp__dokploy-mcp__*-create*",
+      "mcp__dokploy-mcp__*-deactivate",
+      "mcp__dokploy-mcp__*-delete*",
+      "mcp__dokploy-mcp__*-deploy*",
+      "mcp__dokploy-mcp__*-disable",
+      "mcp__dokploy-mcp__*-disconnect*",
+      "mcp__dokploy-mcp__*-drop*",
+      "mcp__dokploy-mcp__*-duplicate",
+      "mcp__dokploy-mcp__*-enable",
+      "mcp__dokploy-mcp__*-enforce*",
+      "mcp__dokploy-mcp__*-ensureRepo",
+      "mcp__dokploy-mcp__*-generate*",
+      "mcp__dokploy-mcp__*-import",
+      "mcp__dokploy-mcp__*-invite*",
+      "mcp__dokploy-mcp__*-isolatedDeployment",
+      "mcp__dokploy-mcp__*-kill*",
+      "mcp__dokploy-mcp__*-manual*",
+      "mcp__dokploy-mcp__*-mark*",
+      "mcp__dokploy-mcp__*-move",
+      "mcp__dokploy-mcp__*-processTemplate",
+      "mcp__dokploy-mcp__*-prune*",
+      "mcp__dokploy-mcp__*-randomizeCompose",
+      "mcp__dokploy-mcp__*-rebuild",
+      "mcp__dokploy-mcp__*-receiveNotification",
+      "mcp__dokploy-mcp__*-recreate",
+      "mcp__dokploy-mcp__*-redeploy",
+      "mcp__dokploy-mcp__*-refreshToken",
+      "mcp__dokploy-mcp__*-register",
+      "mcp__dokploy-mcp__*-reload*",
+      "mcp__dokploy-mcp__*-remove*",
+      "mcp__dokploy-mcp__*-reset",
+      "mcp__dokploy-mcp__*-restart*",
+      "mcp__dokploy-mcp__*-resync",
+      "mcp__dokploy-mcp__*-revoke*",
+      "mcp__dokploy-mcp__*-rollback",
+      "mcp__dokploy-mcp__*-run*",
+      "mcp__dokploy-mcp__*-save*",
+      "mcp__dokploy-mcp__*-send*",
+      "mcp__dokploy-mcp__*-set*",
+      "mcp__dokploy-mcp__*-start*",
+      "mcp__dokploy-mcp__*-stop*",
+      "mcp__dokploy-mcp__*-toggle*",
+      "mcp__dokploy-mcp__*-update*",
+      "mcp__dokploy-mcp__*-upgrade*",
+      "mcp__dokploy-mcp__*-upload*",
+      "mcp__dokploy-mcp__*-write*",
+      "mcp__dokploy-mcp__notification-test*"
+    ]
+  },
+  "model": "opus",
+  "fallbackModel": [
+    "sonnet"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/no-skipci-on-tip.sh\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f '__CLAUDE_DIR__/skills/impeccable/scripts/impeccable' ] || '__CLAUDE_DIR__/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 5,
+            "statusMessage": "Preparing build session"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f '__CLAUDE_DIR__/skills/impeccable/scripts/impeccable' ] || '__CLAUDE_DIR__/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 5,
+            "statusMessage": "Checking UI changes"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f '__CLAUDE_DIR__/skills/impeccable/scripts/impeccable' ] || '__CLAUDE_DIR__/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 30,
+            "statusMessage": "Design deep pass"
+          }
+        ]
+      }
+    ]
+  },
+  "worktree": {
+    "baseRef": "fresh"
+  },
+  "enableWorkflows": true,
+  "statusLine": {
+    "type": "command",
+    "command": "__BREW_PREFIX__/bin/ccstatusline"
+  },
+  "enabledPlugins": {
+    "superwhisper@superwhisper": true,
+    "superpowers@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": true,
+    "claude-md-management@claude-plugins-official": true,
+    "claude-mem@thedotmack": true,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
+    "ponytail@ponytail": true,
+    "watch@claude-video": true,
+    "marketing-skills@marketingskills": false,
+    "codex@openai-codex": true,
+    "brag@brag": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true,
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "floorplan@floorplan": true,
+    "cc-plugin-you-should-know@builtin": true,
+    "cache-tax@claude-code-mods": true,
+    "cloudflare@cloudflare": false,
+    "i-have-adhd@i-have-adhd": true
+  },
+  "extraKnownMarketplaces": {
+    "superwhisper": {
+      "source": {
+        "source": "github",
+        "repo": "superultrainc/superwhisper-claude-code"
+      }
+    },
+    "claude-code-warp": {
+      "source": {
+        "source": "github",
+        "repo": "warpdotdev/claude-code-warp"
+      }
+    },
+    "marketingskills": {
+      "source": {
+        "source": "github",
+        "repo": "coreyhaines31/marketingskills"
+      }
+    },
+    "ui-ux-pro-max-skill": {
+      "source": {
+        "source": "github",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "claude-video": {
+      "source": {
+        "source": "github",
+        "repo": "bradautomates/claude-video"
+      }
+    },
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
+      }
+    },
+    "cloudflare": {
+      "source": {
+        "source": "github",
+        "repo": "cloudflare/skills"
+      }
+    },
+    "brag": {
+      "source": {
+        "source": "github",
+        "repo": "latent-spaces/brag"
+      }
+    },
+    "floorplan": {
+      "source": {
+        "source": "github",
+        "repo": "haydenschmitty/floorplan"
+      }
+    },
+    "claude-code-mods": {
+      "source": {
+        "source": "github",
+        "repo": "karanb192/claude-code-mods"
+      }
+    },
+    "i-have-adhd": {
+      "source": {
+        "source": "github",
+        "repo": "ayghri/i-have-adhd"
+      }
+    }
+  },
+  "outputStyle": "Concise",
+  "language": "French",
+  "sandbox": {
+    "enabled": false
+  },
+  "spinnerTipsEnabled": false,
+  "subagentPromptCacheTtl": "1h",
+  "effortLevel": "medium",
+  "modelSettings": {
+    "claude-fable-5-1": {
+      "effortLevel": "high",
+      "autoCompactWindow": 800000
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "medium",
+      "autoCompactWindow": 550000
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "medium",
+      "autoCompactWindow": 500000
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 800000
+    }
+  },
+  "advisorModel": "fable",
+  "awaySummaryEnabled": true,
+  "askUserQuestionTimeout": "never",
+  "dialogExpiry": "never",
+  "tui": "default",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "theme": "auto",
+  "editorMode": "normal",
+  "idleCompaction": false,
+  "switchModelsOnFlag": false,
+  "showTurnDuration": true,
+  "teammateMode": "auto",
+  "remoteControlAtStartup": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "autoMode": {},
+  "plansDirectory": "./.claude/plans",
+  "disableClaudeAiConnectors": true
+}

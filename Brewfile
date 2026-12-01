@@ -1,0 +1,16 @@
+tap "oven-sh/bun"
+
+brew "ripgrep"
+brew "fd"
+brew "jq"
+brew "yq"
+brew "gh"
+brew "glab"
+brew "hyperfine"
+brew "shellcheck"
+brew "gitleaks"
+brew "uv"
+brew "node"
+brew "oven-sh/bun/bun"
+
+cask "skills-manager"
