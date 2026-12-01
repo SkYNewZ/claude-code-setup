@@ -1,0 +1,6 @@
+.DS_Store
+*.bak
+*.bak-*
+.private-patterns
+.claude/plans/
+.claude/settings.local.json

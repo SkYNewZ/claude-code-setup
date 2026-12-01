@@ -1,0 +1,54 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Public backup of a personal Claude Code configuration (`~/.claude`), with the script that restores it on a
+bare Mac. macOS + Homebrew only. `README.md` is the user documentation, in French; code and this file are in English.
+
+## Commands
+
+```bash
+./sync.sh                                                # export ~/.claude → claude/, sanitized, then scan
+./setup.sh                                               # full restore: tools, config, gitignore, plugins, MCP
+CLAUDE_CONFIG_DIR="$(mktemp -d)" ./setup.sh --config-only   # restore test: copies claude/ only, touches nothing else
+shellcheck setup.sh sync.sh                              # must print nothing
+gitleaks detect --source . --no-banner                   # history scan
+```
+
+After any change to `sync.sh` or `setup.sh`: shellcheck, the restore test, then `./sync.sh && git status --short`
+(a second export must leave the tree unchanged).
+
+## Architecture
+
+Two scripts mirror each other around `claude/`:
+
+- `sync.sh` (source Mac → repo) copies a fixed list from `~/.claude` into a temporary directory, then sanitizes:
+  `settings.json` becomes a template (`__CLAUDE_DIR__`, `__HOME__`, `__BREW_PREFIX__`; hooks of local-only devices
+  dropped), `plugins.json` is generated from the plugin state files, the register keeps only the sections of
+  `PUBLIC_SECTIONS` (an unknown section stops the export). It refuses on an absolute home path, a term of
+  `.private-patterns`, the name of any memory file or a gitleaks hit, and replaces `claude/` only when clean.
+- `setup.sh` (repo → new Mac) installs `Brewfile` and three npm tools, copies `claude/` into the config dir (it asks before
+  replacing files that differ, unless `--force`, and keeps a `.bak-<timestamp>`), renders the placeholders, then adds marketplaces, plugins and the Context7 MCP.
+
+`claude/` is generated: never edit it by hand, change the source in `~/.claude` or the filters in `sync.sh`.
+`claude/CLAUDE.md` is the exported global instruction file, not this repository's instructions.
+
+## Invariants
+
+- This repository is public. Nothing enters `claude/` except through `sync.sh`; a refused export is fixed at the
+  source or in the filters, never bypassed.
+- `.private-patterns` is local and gitignored (one regex per line, no blank line). Published files, scripts
+  included, must not contain any term it lists: scripts read the file instead of naming terms.
+- Never published: `~/.claude.json`, `settings.local.json`, memories (names included), sessions, plans,
+  scheduled tasks, anything employer-related.
+- `templates/skills/writing-adrs/` stays at this exact path: a skill manager installs that skill from it.
+- Trunk only: commit directly on `main`, Conventional Commits. No branch, no PR. Force-push only on the
+  user's explicit request.
+- Scripts never write to `~/.claude` during development: test `sync.sh` against a temporary copy
+  (`CLAUDE_CONFIG_DIR=<copy> ./sync.sh`) and `setup.sh` into a temporary directory.
+- A new published or excluded path means three edits together: the `rsync` list in `sync.sh`, the tables in
+  `README.md`, and the restore test.
+
+## Backup procedure
+
+Use the project skill `/backup-claude-setup` (`.claude/skills/backup-claude-setup/SKILL.md`).
