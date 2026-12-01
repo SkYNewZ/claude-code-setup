@@ -49,6 +49,22 @@ donc plus pauvre que les fichiers locaux (registre raccourci, identifiants masqu
 | [`HARNESS-REGISTER.md`](claude/HARNESS-REGISTER.md) | Registre : pourquoi chaque règle, verrou et hook existe, et quand le revoir. |
 | [`commands/`](claude/commands), [`scripts/`](claude/scripts), [`docs/`](claude/docs), [`mods/`](claude/mods) | Commande `/perf-audit`, mise à jour des plugins, diagnostic Little Snitch, deux mods d'interface. |
 
+## Le skill `/bootstrap`
+
+[`templates/skills/bootstrap/`](templates/skills/bootstrap) équipe un projet pour travailler avec Claude Code, ou
+l'audite s'il est déjà équipé. Il s'installe comme un skill personnel (Skills Manager, ou une copie dans
+`~/.claude/skills/bootstrap/`).
+
+| Commande | Effet |
+|---|---|
+| `/bootstrap` | Interview, puis pose du harnais : `make verify`, mutation testing avec seuil, hook de format, `CLAUDE.md` court, CI. Sur un projet déjà équipé, commence par l'audit. |
+| `/bootstrap audit` | Liste les écarts : `OBSOLETE`, `DUPLICATE` (doublon avec la configuration globale), `MISSING`. Ne modifie rien. |
+| `/bootstrap detect`, `inventory`, `apply`, `selftest` | Les sous-commandes du script [`bootstrap.sh`](templates/skills/bootstrap/scripts/bootstrap.sh), utilisables seules. |
+
+Stacks : Go (gremlins), TypeScript (StrykerJS), Rust (cargo-mutants). Il ne recopie rien de ce que `claude/` fournit
+déjà, montre le diff avant de remplacer un fichier et ne commite jamais. Tests :
+`templates/skills/bootstrap/tests/run.sh`.
+
 ## La méthode
 
 ### Trois chemins selon le risque

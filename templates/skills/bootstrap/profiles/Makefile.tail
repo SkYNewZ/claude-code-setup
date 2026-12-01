@@ -1,0 +1,5 @@
+mutate:
+	THRESHOLD=$(MUTATION_THRESHOLD) BASE=$(BASE) scripts/mutate.sh diff
+mutate-full:
+	THRESHOLD=$(MUTATION_THRESHOLD) scripts/mutate.sh full
+verify: check test mutate build

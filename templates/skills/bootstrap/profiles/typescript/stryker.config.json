@@ -1,0 +1,7 @@
+{
+	"testRunner": "vitest",
+	"reporters": ["clear-text", "html", "json"],
+	"htmlReporter": { "fileName": "reports/mutation/mutation.html" },
+	"jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+	"tempDirName": ".stryker-tmp"
+}
