@@ -1,0 +1,2 @@
+      - run: rustup component add rustfmt clippy
+      - run: cargo install --locked cargo-mutants
