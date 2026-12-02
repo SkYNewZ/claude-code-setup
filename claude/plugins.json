@@ -4,10 +4,6 @@
       "source": "github",
       "repo": "anthropics/claude-plugins-official"
     },
-    "superwhisper": {
-      "source": "github",
-      "repo": "superultrainc/superwhisper-claude-code"
-    },
     "claude-code-warp": {
       "source": "github",
       "repo": "warpdotdev/claude-code-warp"
@@ -72,7 +68,6 @@
     "ponytail@ponytail",
     "rust-analyzer-lsp@claude-plugins-official",
     "superpowers@claude-plugins-official",
-    "superwhisper@superwhisper",
     "typescript-lsp@claude-plugins-official",
     "ui-ux-pro-max@ui-ux-pro-max-skill",
     "watch@claude-video"
