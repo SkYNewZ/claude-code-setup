@@ -42,7 +42,7 @@ donc plus pauvre que les fichiers locaux (registre raccourci, identifiants masqu
 | Fichier | Rôle |
 |---|---|
 | [`CLAUDE.md`](claude/CLAUDE.md) | Instructions globales, chargées à chaque session : Git, shell, code, méthode, boucle de vérification. |
-| [`rules/`](claude/rules) | Règles. `context7.md` et `little-snitch.md` sont toujours chargées ; `go`, `ios`, `typescript`, `postgresql`, `ci-github` se chargent selon les fichiers ouverts. |
+| [`rules/`](claude/rules) | Règles. `context7.md` et `little-snitch.md` sont toujours chargées ; `go`, `ios`, `typescript`, `python`, `postgresql`, `ci-github` se chargent selon les fichiers ouverts. |
 | [`agents/`](claude/agents) | `implementer` (code une tâche cadrée), `quality-reviewer` (relit un diff), `spec-reviewer` (compare un diff au plan approuvé). |
 | [`hooks/`](claude/hooks) | `no-skipci-on-tip.sh` : bloque le push d'un commit `[skip ci]` par l'agent. |
 | [`settings.json`](claude/settings.json) | Modèles, mode `auto`, autorisations, verrous, plugins activés. Les chemins de la machine (`__HOME__`, `__CLAUDE_DIR__`, `__BREW_PREFIX__`) sont remplacés à l'installation. |
