@@ -112,6 +112,24 @@ detect_json() { # run inside the target directory
 		need cargo-clippy "rustup component add clippy"
 		need cargo-mutants "cargo install --locked cargo-mutants"
 	fi
+	if [ -f pyproject.toml ]; then
+		stacks="$stacks python"
+		formatter="${formatter:-ruff}" linter="${linter:-ruff}" runner="${runner:-pytest}"
+		need uv "brew install uv"
+		local tool
+		for tool in ruff ty pytest mutmut; do
+			[ -x ".venv/bin/$tool" ] && continue
+			if grep -qE "^[[:space:]]*\"${tool}[^a-z_-]" pyproject.toml; then
+				MISSING="$MISSING$tool	uv sync
+"
+			else
+				MISSING="$MISSING$tool	uv add --dev $tool
+"
+			fi
+		done
+		[ -f uv.lock ] || MISSING="${MISSING}uv.lock	uv lock
+"
+	fi
 	if [ -d .github/workflows ]; then ci=github; elif [ -f .gitlab-ci.yml ]; then ci=gitlab; fi
 	verify=$(entry verify)
 
@@ -299,7 +317,7 @@ cmd_apply() {
 	get() { jq -r "$1" <<<"$a"; }
 	stack=$(get .stack)
 	[ -d "$SKILL/profiles/$stack" ] ||
-		die "unsupported or ambiguous stack \"$stack\": set \"stack\" to go, typescript or rust in the answers"
+		die "unsupported or ambiguous stack \"$stack\": set \"stack\" to go, typescript, rust or python in the answers"
 	formatter=$(get .formatter)
 	[ "$stack" != typescript ] || [ "$(jq -r '.test_runner // "vitest"' <<<"$det")" = vitest ] ||
 		die "this TypeScript project tests with Jest: the TypeScript profile only knows Vitest (make test, Stryker runner)"
@@ -400,11 +418,12 @@ cmd_apply() {
 	fi
 
 	local template
-	case "$stack" in go) template=Go ;; typescript) template=Node ;; *) template=Rust ;; esac
+	case "$stack" in go) template=Go ;; typescript) template=Node ;; python) template=Python ;; *) template=Rust ;; esac
 	{
 		echo "$HASH_BEGIN"
 		echo "reports/mutation/"
 		[ "$stack" != typescript ] || echo ".stryker-tmp/"
+		[ "$stack" != python ] || echo "mutants/"
 		template=$(gitignore_template "$template")
 		[ -z "$template" ] || printf '\n# From https://github.com/github/gitignore\n%s\n' "$template"
 		echo "$HASH_END"
@@ -545,9 +564,9 @@ cmd_audit() {
 cmd_selftest() {
 	enter "${1:-.}"
 	local fail=0 hook=.claude/hooks/format.sh stop=.claude/hooks/stop-check.sh f before rc
-	local txt=bootstrap-selftest.txt go=bootstrap_selftest.go ts=bootstrap-selftest.ts rs=bootstrap_selftest.rs
+	local txt=bootstrap-selftest.txt go=bootstrap_selftest.go ts=bootstrap-selftest.ts rs=bootstrap_selftest.rs py=bootstrap_selftest.py
 	# shellcheck disable=SC2064
-	trap "rm -f '$txt' '$go' '$ts' '$rs'" EXIT
+	trap "rm -f '$txt' '$go' '$ts' '$rs' '$py'" EXIT
 	verdict() { # <0|other> <label>
 		if [ "$1" -eq 0 ]; then
 			echo "PASS $2"
@@ -583,6 +602,7 @@ cmd_selftest() {
 		verdict "$rc" "$hook exits 0 on a payload without a file"
 		if [ -f go.mod ] && have gofmt; then reformats "$go" 'package x\nfunc  F( ) {}\n' Go; fi
 		if [ -f Cargo.toml ] && have rustfmt; then reformats "$rs" 'fn  f( ) {}\n' Rust; fi
+		if [ -x .venv/bin/ruff ] || have ruff; then reformats "$py" 'x  =  1\n' Python; fi
 		if [ -x node_modules/.bin/biome ] || [ -x node_modules/.bin/prettier ]; then
 			reformats "$ts" 'export const a   =   1\n' TypeScript
 		fi

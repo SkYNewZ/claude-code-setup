@@ -10,7 +10,7 @@ nom de méta-skill que je lui donne.
 
 ## Ce qu'il fait
 
-Lance `/bootstrap` dans un dépôt Go, TypeScript ou Rust. Le skill lit le projet, lit ta configuration globale de
+Lance `/bootstrap` dans un dépôt Go, TypeScript, Rust ou Python (uv). Le skill lit le projet, lit ta configuration globale de
 Claude Code dans `~/.claude`, pose quelques questions, puis écrit ces fichiers :
 
 | Fichier | Ce qu'il apporte |
@@ -33,7 +33,7 @@ fonction renvoie `true`) et relance les tests. Une modification qu'aucun test ne
 `make mutate` affiche chacun sous la forme `survivor fichier:ligne` et échoue quand moins de 80 % sont détectés. Un
 agent ne peut donc pas déclarer une tâche finie avec des tests qui n'affirment rien.
 
-Les outils sont gremlins pour Go, StrykerJS pour TypeScript et cargo-mutants pour Rust.
+Les outils sont gremlins pour Go, StrykerJS pour TypeScript, cargo-mutants pour Rust et mutmut pour Python.
 
 ## Il lit d'abord ta configuration globale
 
@@ -87,6 +87,7 @@ Tape ensuite `/bootstrap` dans une session Claude Code. Il faut `jq`, `git` et `
 - Une stack par projet, détectée à la racine du dépôt.
 - Un projet TypeScript doit tester avec Vitest, et StrykerJS 10 demande TypeScript 6 : il ne lit pas un tsconfig sous TypeScript 7.
 - gremlins ignore les fichiers que git ne suit pas encore. Quand un nouveau fichier Go n'est pas suivi, la mutation couvre tout le module.
+- Un projet Python doit utiliser uv (`pyproject.toml` et `uv.lock`), ruff, ty et pytest. mutmut mute les fichiers modifiés en entier, pas seulement les lignes changées.
 - Le workflow généré passe `actionlint`. Il n'a pas encore tourné sur GitHub.
 - L'interview demande une session interactive. Sans écran, on passe par `--answers`.
 
@@ -97,5 +98,5 @@ tests/run.sh               # tout, environ 20 minutes
 tests/run.sh --only hooks  # un seul cas
 ```
 
-La suite construit des projets jetables en Go, TypeScript et Rust, pose le harnais, y glisse un test faible et vérifie
+La suite construit des projets jetables en Go, TypeScript, Rust et Python, pose le harnais, y glisse un test faible et vérifie
 que `make mutate` échoue dessus. Les cas `skill` et `args` appellent `claude -p` et utilisent ton compte.

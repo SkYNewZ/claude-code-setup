@@ -12,6 +12,9 @@ case "$f" in
 	edition=$(sed -n 's/^edition *= *"\([0-9]*\)".*/\1/p' "$root/Cargo.toml" 2>/dev/null | head -1)
 	command -v rustfmt >/dev/null && rustfmt --edition "${edition:-2021}" "$f"
 	;;
+*.py | *.pyi)
+	if [ -x "$root/.venv/bin/ruff" ]; then "$root/.venv/bin/ruff" format "$f"; else command -v ruff >/dev/null && ruff format "$f"; fi
+	;;
 *.ts | *.tsx | *.js | *.jsx | *.mjs | *.cjs | *.json | *.jsonc | *.css)
 	# Same choice as `make fmt`: Biome when the project configures it or has nothing else.
 	if [ -x "$root/node_modules/.bin/biome" ] &&
