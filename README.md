@@ -61,7 +61,7 @@ l'audite s'il est déjà équipé. Il s'installe comme un skill personnel (Skill
 | `/bootstrap audit` | Liste les écarts : `OBSOLETE`, `DUPLICATE` (doublon avec la configuration globale), `MISSING`. Ne modifie rien. |
 | `/bootstrap detect`, `inventory`, `apply`, `selftest` | Les sous-commandes du script [`bootstrap.sh`](templates/skills/bootstrap/scripts/bootstrap.sh), utilisables seules. |
 
-Stacks : Go (gremlins), TypeScript (StrykerJS), Rust (cargo-mutants). Il ne recopie rien de ce que `claude/` fournit
+Stacks : Go (gremlins), TypeScript (StrykerJS), Rust (cargo-mutants), Python avec uv (mutmut). Il ne recopie rien de ce que `claude/` fournit
 déjà, montre le diff avant de remplacer un fichier et ne commite jamais. Tests :
 `templates/skills/bootstrap/tests/run.sh`.
 

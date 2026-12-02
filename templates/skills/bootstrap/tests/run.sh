@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# End-to-end tests of the bootstrap skill on throwaway projects (Go, TypeScript, Rust, and an existing one).
+# End-to-end tests of the bootstrap skill on throwaway projects (Go, TypeScript, Rust, Python, and an existing one).
 # Usage: run.sh [--only <case>] [--keep]
-# Needs the network once (npm install, github/gitignore) and the stack tools; `skill` and `args` also call `claude -p`.
+# Needs the network once (npm install, uv lock, github/gitignore) and the stack tools; `skill` and `args` also call `claude -p`.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,7 +30,7 @@ ROOT="$(cd "$(mktemp -d)" && pwd -P)"
 cleanup() { if $KEEP; then echo "kept: $ROOT"; else rm -rf "$ROOT"; fi; }
 trap cleanup EXIT
 FG="$ROOT/global" GI="$ROOT/gitignore" LOG="$ROOT/last.log"
-KINDS="go typescript rust existing"
+KINDS="go typescript rust python existing"
 
 # ------------------------------------------------------------------------------------------- helpers
 
@@ -73,7 +73,7 @@ setup_shared() {
 	printf -- '---\nname: quality-reviewer\ndescription: global reviewer\n---\n' >"$FG/agents/quality-reviewer.md"
 	printf '# Global\n\n- Never fast-forward a merge: always use the no-ff flag.\n' >"$FG/CLAUDE.md"
 	local name
-	for name in Go Node Rust; do
+	for name in Go Node Rust Python; do
 		gh api "repos/github/gitignore/contents/$name.gitignore" -H 'Accept: application/vnd.github.raw' >"$GI/$name.gitignore"
 	done
 }
@@ -115,6 +115,18 @@ write_state() { # <stack> <dir> <base|weak|strong>: source and tests; `weak` lea
 			printf '}\n'
 		} >"$dir/src/lib.rs"
 		;;
+	python)
+		{
+			printf 'def add(a: int, b: int) -> int:\n    return a + b\n'
+			[ "$s" = base ] || printf '\n\ndef is_adult(age: int) -> bool:\n    return age >= 18\n'
+		} >"$dir/src/fx/calc.py"
+		{
+			if [ "$s" = base ]; then printf 'from fx.calc import add\n'; else printf 'from fx.calc import add, is_adult\n'; fi
+			printf '\n\ndef test_add() -> None:\n    assert add(2, 3) == 5\n'
+			[ "$s" = base ] || printf '\n\ndef test_adult() -> None:\n    assert is_adult(30)\n'
+			[ "$s" != strong ] || printf '\n\ndef test_edges() -> None:\n    assert is_adult(18)\n    assert not is_adult(17)\n'
+		} >"$dir/tests/test_calc.py"
+		;;
 	esac
 }
 
@@ -132,6 +144,10 @@ write_untracked() { # <stack> <dir>: a new file, never added to git, with a test
 	rust)
 		printf 'pub fn is_minor(age: u32) -> bool {\n    age < 18\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn minor() {\n        assert!(is_minor(3));\n    }\n}\n' >"$dir/src/extra.rs"
 		printf 'pub mod extra;\n\n' | cat - "$dir/src/lib.rs" >"$dir/src/lib.rs.new" && mv "$dir/src/lib.rs.new" "$dir/src/lib.rs"
+		;;
+	python)
+		printf 'def is_minor(age: int) -> bool:\n    return age < 18\n' >"$dir/src/fx/extra.py"
+		printf 'from fx.extra import is_minor\n\n\ndef test_minor() -> None:\n    assert is_minor(3)\n' >"$dir/tests/test_extra.py"
 		;;
 	esac
 }
@@ -154,6 +170,23 @@ ts_template() { # the npm install is paid once, then cloned
 	echo "$tpl"
 }
 
+py_template() { # the lock is resolved once; each fixture builds its own .venv from the uv cache
+	local tpl="$ROOT/tpl-py"
+	if [ ! -d "$tpl" ]; then
+		mkdir -p "$tpl"
+		(cd "$tpl" && uv init -q --lib --name fx --no-workspace --vcs none . && uv python pin -q 3.13 &&
+			uv add -q --dev --no-sync ruff ty pytest mutmut >"$ROOT/uv.log" 2>&1) || {
+			tail -n 20 "$ROOT/uv.log" >&2
+			echo "uv lock failed (if it hung: Little Snitch probably held uv -> pypi.org)" >&2
+			exit 1
+		}
+		: >"$tpl/src/fx/__init__.py"
+		mkdir -p "$tpl/tests"
+		printf '.venv/\n' >"$tpl/.gitignore"
+	fi
+	echo "$tpl"
+}
+
 pre() { # <kind> <dest>: a project with its base commit and no harness
 	local kind="$1" dir="$2"
 	case "$kind" in
@@ -167,6 +200,10 @@ pre() { # <kind> <dest>: a project with its base commit and no harness
 		;;
 	typescript | existing)
 		cp -Rc "$(ts_template)" "$dir" 2>/dev/null || cp -R "$(ts_template)" "$dir"
+		;;
+	python)
+		cp -R "$(py_template)" "$dir"
+		(cd "$dir" && uv sync -q --locked)
 		;;
 	esac
 	write_state "$(stack_of "$kind")" "$dir" base
@@ -244,6 +281,7 @@ case_survivors() {
 		run_to "$ROOT/mutate.log" make -C "$dir" mutate
 		t "$kind: the survivor is listed as file:line" grep -qE '^survivor [^ ]+:[0-9]+' "$ROOT/mutate.log"
 		t "$kind: the score is below the threshold" grep -qE '^mutation score: [0-7]?[0-9]% \([0-9]+/[1-9]' "$ROOT/mutate.log"
+		[ "$kind" != python ] || t "python: the survivor points at the mutated line" grep -qE '^survivor src/fx/calc\.py:6 ' "$ROOT/mutate.log"
 		reset_fx "$dir"
 		write_untracked "$(stack_of "$kind")" "$dir"
 		run_to "$ROOT/untracked.log" make -C "$dir" mutate
@@ -251,6 +289,12 @@ case_survivors() {
 		t "$kind: and fails the gate" fails make -C "$dir" mutate
 		reset_fx "$dir"
 	done
+
+	dir=$(fx python)
+	printf '"""Package."""\n' >"$dir/src/fx/__init__.py"
+	run_to "$ROOT/nofunc.log" make -C "$dir" mutate
+	t "python: a changed file without functions mutates nothing" grep -qx 'mutation: nothing to mutate' "$ROOT/nofunc.log"
+	reset_fx "$dir"
 }
 
 case_verify() {

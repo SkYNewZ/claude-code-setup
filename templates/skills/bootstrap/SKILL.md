@@ -12,7 +12,7 @@ disable-model-invocation: true
 global setup, generating files, diffing, auditing, testing hooks. You interview, decide, and relay. Never hand-write
 a file the script generates, and never commit or push.
 
-Supported stacks: Go, TypeScript, Rust, one per project. For anything else, say so and stop.
+Supported stacks: Go, TypeScript, Rust, Python (uv), one per project. For anything else, say so and stop.
 
 ## Arguments: `$ARGUMENTS`
 
@@ -43,7 +43,7 @@ Supported stacks: Go, TypeScript, Rust, one per project. For anything else, say 
 
    ```json
    {
-     "stack": "go | typescript | rust",
+     "stack": "go | typescript | rust | python",
      "formatter": "biome | prettier",
      "threshold": 80,
      "base": "main",

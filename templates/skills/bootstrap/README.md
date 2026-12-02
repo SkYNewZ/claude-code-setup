@@ -9,7 +9,7 @@ It writes no feature code. It installs the checks every later change has to pass
 
 ## What it does
 
-Run `/bootstrap` in a Go, TypeScript or Rust repository. The skill reads the project, reads your global Claude Code
+Run `/bootstrap` in a Go, TypeScript, Rust or Python (uv) repository. The skill reads the project, reads your global Claude Code
 setup in `~/.claude`, asks a few questions, then writes these files:
 
 | File | What it gives you |
@@ -32,7 +32,7 @@ function returns `true`) and reruns the tests. A change no test notices is a sur
 each one as `survivor file:line` and fails when fewer than 80 % are caught, so an agent cannot call a task done with
 tests that assert nothing.
 
-The tools are gremlins for Go, StrykerJS for TypeScript and cargo-mutants for Rust.
+The tools are gremlins for Go, StrykerJS for TypeScript, cargo-mutants for Rust and mutmut for Python.
 
 ## It reads your global setup first
 
@@ -85,6 +85,7 @@ Then type `/bootstrap` in any Claude Code session. You need `jq`, `git` and `gh`
 - One stack per project, detected at the repository root.
 - TypeScript projects must test with Vitest, and StrykerJS 10 needs TypeScript 6: it cannot read a tsconfig under TypeScript 7.
 - gremlins skips files git does not track yet. When a new Go file is untracked, the run covers the whole module.
+- Python projects must use uv (`pyproject.toml` and `uv.lock`), ruff, ty and pytest. mutmut mutates whole changed files, not changed lines.
 - The generated workflow passes `actionlint`. It has not run on GitHub yet.
 - The interview needs an interactive session. Headless runs go through `--answers`.
 
@@ -95,5 +96,5 @@ tests/run.sh               # everything, about 20 minutes
 tests/run.sh --only hooks  # one case
 ```
 
-The suite builds throwaway Go, TypeScript and Rust projects, lays the harness down, plants a weak test and checks that
+The suite builds throwaway Go, TypeScript, Rust and Python projects, lays the harness down, plants a weak test and checks that
 `make mutate` fails on it. The `skill` and `args` cases call `claude -p` and use your account.
