@@ -12,7 +12,7 @@ Défauts pour un projet neuf. Un projet existant impose les siens : lockfile (`p
 
 - `uv` : `uv add` / `uv add --dev` (→ `[dependency-groups]`), `uv run <cmd>`, `uv.lock` commité. Pas de `pip install` dans un projet uv.
 - Script autonome : métadonnées PEP 723 via `uv add --script script.py <dep>`, lancé par `uv run script.py`.
-- `ruff format` + `ruff check --fix`, base `select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PTH", "DTZ", "S", "PT", "BLE", "RUF"]`, `per-file-ignores = { "tests/**" = ["S101"] }`. Une alerte ruff se corrige ; un `# noqa: CODE` porte le code et la raison.
+- `ruff format` + `ruff check --fix`. Sous `[tool.ruff.lint]` : `select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PTH", "DTZ", "S", "PT", "BLE", "RUF"]`, `ignore = ["E501"]` (le formateur gère la longueur), `per-file-ignores = { "tests/**" = ["S101", "S105", "S106", "S311"] }`. Une alerte ruff se corrige ; un `# noqa: CODE` porte le code et la raison.
 - `ty check` : zéro diagnostic. Version lue depuis `requires-python` ; surcharge dans `[tool.ty.environment]`. Suppression : `# ty: ignore[<rule>]` avec raison, jamais nu.
 - Gate : `uv run ruff format --check && uv run ruff check && uv run ty check && uv run pytest`.
 - Vérifier la dernière version stable d'un outil avant de l'épingler.
@@ -45,9 +45,9 @@ Défauts pour un projet neuf. Un projet existant impose les siens : lockfile (`p
 
 ## Async
 
-- `asyncio.TaskGroup` plutôt que `gather`. Aucun appel bloquant dans une coroutine (`asyncio.to_thread`).
+- `asyncio.TaskGroup` plutôt que `gather`, sauf besoin de résultats partiels (`gather(..., return_exceptions=True)`). Aucun appel bloquant dans une coroutine (`asyncio.to_thread`).
 
 ## Tests
 
-- `pytest`, `addopts = ["--import-mode=importlib"]` ; fixtures, `parametrize`, `tmp_path`, `monkeypatch`.
+- `pytest`, `addopts = ["--import-mode=importlib"]` et `pythonpath = ["src"]` (`["."]` en layout plat) : importlib ne touche pas `sys.path` ; fixtures, `parametrize`, `tmp_path`, `monkeypatch`.
 - Infra réelle via `testcontainers` plutôt que mocks DB / Redis.
