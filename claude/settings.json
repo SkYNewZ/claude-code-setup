@@ -60,7 +60,6 @@
       "Bash(terraform destroy *)",
       "Bash(tofu destroy *)"
     ],
-    "defaultMode": "auto",
     "ask": [
       "Bash(docker system prune*)",
       "Bash(docker volume prune*)",
@@ -171,12 +170,14 @@
       "mcp__dokploy-mcp__*-upload*",
       "mcp__dokploy-mcp__*-write*",
       "mcp__dokploy-mcp__notification-test*"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "model": "opus",
   "fallbackModel": [
     "sonnet"
   ],
+  "disableClaudeAiConnectors": true,
   "hooks": {
     "PreToolUse": [
       {
@@ -236,8 +237,7 @@
     "command": "__BREW_PREFIX__/bin/ccstatusline"
   },
   "enabledPlugins": {
-    "superwhisper@superwhisper": true,
-    "superpowers@claude-plugins-official": false,
+    "superpowers@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true,
     "claude-mem@thedotmack": true,
@@ -257,12 +257,6 @@
     "i-have-adhd@i-have-adhd": true
   },
   "extraKnownMarketplaces": {
-    "superwhisper": {
-      "source": {
-        "source": "github",
-        "repo": "superultrainc/superwhisper-claude-code"
-      }
-    },
     "claude-code-warp": {
       "source": {
         "source": "github",
@@ -359,6 +353,7 @@
   "awaySummaryEnabled": true,
   "askUserQuestionTimeout": "never",
   "dialogExpiry": "never",
+  "plansDirectory": "./.claude/plans",
   "tui": "default",
   "voice": {
     "enabled": true,
@@ -375,7 +370,5 @@
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "autoMode": {},
-  "plansDirectory": "./.claude/plans",
-  "disableClaudeAiConnectors": true
+  "autoMode": {}
 }
