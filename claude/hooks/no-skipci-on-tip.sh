@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Bloque tout push / création de PR-MR par l'agent dès qu'un commit poussé porte
-# [skip ci]/[ci skip], quelle que soit la branche (main comprise) et le dépôt visé
-# (cwd, `git -C <dir>`, `cd <dir> &&`). Ces commits, L'humain les pousse lui-même.
+# Blocks any agent push or PR/MR creation when a pushed commit carries [skip ci]/[ci skip],
+# on any branch (main included) and any target repo (cwd, `git -C <dir>`, `cd <dir> &&`).
+# The user pushes those commits themselves.
 input=$(cat)
 cmd=$(jq -r '.tool_input.command // empty' <<<"$input")
 echo "$cmd" | grep -qE '\bgit\b.*\bpush\b|\bgh\b.*\bpr\b.*\bcreate\b|\bglab\b.*\bmr\b.*\bcreate\b' || exit 0

@@ -51,9 +51,14 @@
     "i-have-adhd": {
       "source": "github",
       "repo": "ayghri/i-have-adhd"
+    },
+    "android-skills": {
+      "source": "github",
+      "repo": "android/skills"
     }
   },
   "plugins": [
+    "android-skills@android-skills",
     "brag@brag",
     "cache-tax@claude-code-mods",
     "claude-md-management@claude-plugins-official",

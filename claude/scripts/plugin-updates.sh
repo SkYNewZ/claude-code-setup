@@ -68,6 +68,8 @@ compare_plugin(){
   fi
 }
 
+ignored_path(){ [ -n "$1" ] && { [[ "$1" == */.claude/worktrees/* ]] || [ ! -d "$1" ]; }; }
+
 selftest(){
   local t; t="$(mktemp -d)"; trap 'rm -rf "$t"' RETURN
   mkdir -p "$t/mp/.claude-plugin" "$t/mp2/.claude-plugin"
@@ -99,6 +101,16 @@ selftest(){
     local r5; r5="$(compare_plugin "$t/mp3" g "" deadbeef)"   # sha installé ≠ HEAD
     [ "${r5%%$'\t'*}" = outdated ] || { say "FAIL r5: $r5"; ok=0; }
   fi
+  # filtre projectPath et découpage \x1f avec champs vides
+  ignored_path ""                              && { say "FAIL ign user"; ok=0; }
+  ignored_path "$t"                            && { say "FAIL ign dir"; ok=0; }
+  ignored_path "$t/absent"                     || { say "FAIL ign absent"; ok=0; }
+  mkdir -p "$t/p/.claude/worktrees/w"
+  ignored_path "$t/p/.claude/worktrees/w"      || { say "FAIL ign worktree"; ok=0; }
+  local a b c d e
+  IFS=$'\x1f' read -r a b c d e < <(printf '{"x":[{"scope":"local","projectPath":"/p"}]}' \
+    | jq -r '.x[] | ["id", .scope, (.version//""), (.gitCommitSha//""), (.projectPath//"")] | join("\u001f")')
+  [ "$b|$c|$d|$e" = "local|||/p" ] || { say "FAIL split: $b|$c|$d|$e"; ok=0; }
   [ "$ok" = 1 ] && { say "selftest OK"; return 0; } || return 1
 }
 [ "$MODE" = "--selftest" ] && { selftest; exit $?; }
@@ -116,31 +128,38 @@ say "${c_dim}rafraîchissement des catalogues…${c_reset}"
 claude plugin marketplace update >/dev/null 2>&1 \
   || say "${c_yel}!  'claude plugin marketplace update' a échoué (hors-ligne ?)${c_reset}"
 
-n_ok=0; n_out=0; n_unk=0; upg_lines=""
-while IFS=$'\t' read -r id scope ver gitsha; do
+n_ok=0; n_out=0; n_unk=0; n_ign=0; upg_lines=""
+# \x1f et non \t : IFS fusionne les tabulations consécutives, ce qui décale les champs vides
+while IFS=$'\x1f' read -r id scope ver gitsha pp; do
   [ -n "$id" ] || continue
+  label="$id${pp:+ [$scope: $pp]}"
+  if ignored_path "$pp"; then
+    n_ign=$((n_ign+1)); say "  ${c_dim}-${c_reset} $label — ignoré (worktree ou dossier absent)"; continue
+  fi
   name="${id%@*}"; mkt="${id##*@}"
   mpdir="$(jq -r --arg m "$mkt" '.[$m].installLocation // empty' "$KNOWN" 2>/dev/null)"
   if [ -z "$mpdir" ] || [ ! -d "$mpdir" ]; then
-    n_unk=$((n_unk+1)); say "  ${c_dim}?${c_reset} $id — marketplace introuvable"; continue
+    n_unk=$((n_unk+1)); say "  ${c_dim}?${c_reset} $label — marketplace introuvable"; continue
   fi
   IFS=$'\t' read -r state cur latest < <(compare_plugin "$mpdir" "$name" "$ver" "$gitsha")
   case "$state" in
-    outdated) n_out=$((n_out+1)); say "  ${c_yel}↑${c_reset} $id — ${cur} → ${latest}"
-              upg_lines+="$id|$scope"$'\n' ;;
-    ok)       n_ok=$((n_ok+1));  say "  ${c_grn}✓${c_reset} $id — à jour (${cur})" ;;
-    *)        n_unk=$((n_unk+1)); say "  ${c_dim}?${c_reset} $id — version ${cur} (comparaison impossible)" ;;
+    outdated) n_out=$((n_out+1)); say "  ${c_yel}↑${c_reset} $label — ${cur} → ${latest}"
+              upg_lines+="$id|$scope|$pp"$'\n' ;;
+    ok)       n_ok=$((n_ok+1));  say "  ${c_grn}✓${c_reset} $label — à jour (${cur})" ;;
+    *)        n_unk=$((n_unk+1)); say "  ${c_dim}?${c_reset} $label — version ${cur} (comparaison impossible)" ;;
   esac
 done < <(jq -r '.plugins | to_entries[] | .key as $id | .value[]
-                | [$id, (.scope//"user"), (.version//""), (.gitCommitSha//"")] | @tsv' "$INST" 2>/dev/null)
-say "  ${c_dim}${n_ok} à jour · ${n_out} en retard · ${n_unk} non comparable·s${c_reset}"
+                | [$id, (.scope//"user"), (.version//""), (.gitCommitSha//""), (.projectPath//"")]
+                | join("\u001f")' "$INST" 2>/dev/null)
+say "  ${c_dim}${n_ok} à jour · ${n_out} en retard · ${n_unk} non comparable·s · ${n_ign} ignoré·s${c_reset}"
 
 if [ "$UPGRADE" = 1 ] && [ -n "$upg_lines" ]; then
   hdr "Mise à jour des plugins"
-  while IFS='|' read -r id scope; do
+  while IFS='|' read -r id scope pp; do
     [ -n "$id" ] || continue
-    say "  → claude plugin update $id (-s $scope)"
-    claude plugin update "$id" -s "$scope" 2>&1 | sed 's/^/    /'
+    say "  → claude plugin update $id (-s $scope${pp:+, depuis $pp})"
+    # local/project : la CLI vise le projet du dossier courant
+    (cd "${pp:-.}" && claude plugin update "$id" -s "$scope") 2>&1 | sed 's/^/    /'
   done <<<"$upg_lines"
   say "${c_yel}!  redémarre Claude Code pour appliquer.${c_reset}"
 fi

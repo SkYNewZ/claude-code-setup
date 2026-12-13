@@ -34,15 +34,21 @@
 - Session tasks: `update_plan`; `work_state` (claude-mem) only for state across sessions.
 - To explain a flow, an architecture or a chain of components: a diagram first (svg, short table or mermaid), text after. No diagram for simple answers. The diagram must be clean and readable by a human.
 
+## Assumptions and trade-offs
+
+- Assumptions: before non-trivial work, list the assumptions that change the result. If the request has more than one plausible reading, list the readings and ask which one is right (AskUserQuestion). Never pick one silently.
+- Confusion: say plainly what is unclear or contradictory (in the request, the code, the config, or between instructions). Never paper over it.
+- Trade-offs: for a choice of design or approach, present 2 or 3 options with their trade-offs, recommendation first, and say which one is simplest. Skip this for path 1 tasks and when only one option is reasonable.
+
 ## Agentic workflow
 
 - Every plan ends with `## Definition of Done`: at least 3 bullets in the form `` `command` `` → expected result (`->` accepted). Exception: the project contains `.claude/no-dod`.
-- Note the plan file path that plan mode gives and keep it in summaries and at compaction. Failing that, take the most recent `.md` in `./.claude/plans/` and say so.
+- Note the plan file path that plan mode gives and keep it in summaries and at compaction. Failing that, ask which plan this branch was built from: never take the most recent `.md` as the plan.
 - Session with an approved plan, after implementation and before finishing:
   1. run every DoD command and paste its output;
   2. launch the `spec-reviewer` sub-agent, passing it explicitly the plan file path and the branch diff against `git merge-base` with the main branch;
   3. run `/code-review high` on the current diff;
-  4. fix the spec-reviewer findings with confidence 80 or more and the `important` + `CONFIRMED` findings of /code-review, then rerun both until none is left.
+  4. fix the spec-reviewer findings with confidence 80 or more and the `important` + `CONFIRMED` findings of /code-review, then rerun both until none is left. Every rerun reviews the whole branch diff against the merge-base, never only the fix.
 - If you cannot run `/code-review` yourself, the final summary ends with the exact line `À LANCER : /code-review`, and the session is not finished until the user has run it.
 - A finding that shows up a second time in a repo: propose a lint rule or a line in the project's CLAUDE.md, not only the fix.
 - Final summary: each DoD criterion with its proof, the findings fixed, the findings dismissed with the reason.

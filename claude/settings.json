@@ -64,12 +64,17 @@
       "Bash(docker system prune*)",
       "Bash(docker volume prune*)",
       "Bash(docker volume rm *)",
+      "Bash(dropdb *)",
+      "Bash(find * -delete*)",
+      "Bash(find * -exec rm *)",
       "Bash(gh * pr merge*)",
       "Bash(gh * release create*)",
       "Bash(gh api *pulls/*/merge*)",
       "Bash(gh pr merge *)",
       "Bash(gh pr merge)",
       "Bash(gh release create *)",
+      "Bash(git * branch -D *)",
+      "Bash(git * checkout -f*)",
       "Bash(git * clean *)",
       "Bash(git * push * +*)",
       "Bash(git * push * -f*)",
@@ -80,6 +85,11 @@
       "Bash(git * push *--tags*)",
       "Bash(git * push -f*)",
       "Bash(git * reset --hard*)",
+      "Bash(git * stash clear*)",
+      "Bash(git * stash drop*)",
+      "Bash(git branch -D *)",
+      "Bash(git checkout --force*)",
+      "Bash(git checkout -f*)",
       "Bash(git clean *)",
       "Bash(git push * +*)",
       "Bash(git push * -f*)",
@@ -90,6 +100,8 @@
       "Bash(git push *--tags*)",
       "Bash(git push -f*)",
       "Bash(git reset --hard*)",
+      "Bash(git stash clear*)",
+      "Bash(git stash drop*)",
       "Bash(glab api *merge_requests/*/merge*)",
       "Bash(glab mr merge *)",
       "Bash(glab mr merge)",
@@ -237,7 +249,7 @@
     "command": "__BREW_PREFIX__/bin/ccstatusline"
   },
   "enabledPlugins": {
-    "superpowers@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": false,
     "frontend-design@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true,
     "claude-mem@thedotmack": true,
@@ -322,6 +334,12 @@
         "source": "github",
         "repo": "ayghri/i-have-adhd"
       }
+    },
+    "android-skills": {
+      "source": {
+        "source": "github",
+        "repo": "android/skills"
+      }
     }
   },
   "outputStyle": "Concise",
@@ -333,10 +351,6 @@
   "subagentPromptCacheTtl": "1h",
   "effortLevel": "medium",
   "modelSettings": {
-    "claude-fable-5-1": {
-      "effortLevel": "high",
-      "autoCompactWindow": 800000
-    },
     "claude-opus-5-5": {
       "effortLevel": "medium",
       "autoCompactWindow": 550000
