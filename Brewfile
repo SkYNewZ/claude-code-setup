@@ -11,6 +11,7 @@ brew "shellcheck"
 brew "gitleaks"
 brew "uv"
 brew "node"
+brew "gnu-sed"
 brew "oven-sh/bun/bun"
 
 cask "skills-manager"

@@ -13,7 +13,7 @@ Une règle projet (`.claude/rules/swift.md`) peut préciser, jamais contredire.
 
 - **XcodeGen** : `project.yml` commité, `.xcodeproj` gitignoré et régénéré (`xcodegen generate` après chaque édition du yml). Jamais éditer le `.xcodeproj`.
 - Un bloc `schemes:` top-level **désactive** les schemes auto-générés — déclarer alors TOUS les schemes explicitement (pattern : `App` en Debug pour simulateur, `App Release` pour déploiement iPhone).
-- Signing : free provisioning Personal Team `<TEAM_ID>`, `CODE_SIGN_STYLE: Automatic`. Profils 7 jours, quota 10 App IDs — App Groups, push, CloudKit, widgets **indisponibles**, ne pas en proposer.
+- Signing : si le projet signe en free provisioning (Personal Team `<TEAM_ID>`, `CODE_SIGN_STYLE: Automatic`) : profils 7 jours, quota 10 App IDs — App Groups, push, CloudKit, widgets **indisponibles**, ne pas en proposer.
 - Logique pure (moteur, parsing, modèles) → **package SwiftPM local** testable en headless `swift test`, zéro dépendance si possible. L'app la consomme via une façade service unique.
 - `xcodebuild` salit le `Package.resolved` des packages locaux → `git checkout` avant commit, jamais commiter ce churn.
 

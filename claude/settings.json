@@ -197,7 +197,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.claude/hooks/no-skipci-on-tip.sh\""
+            "command": "\"__CLAUDE_DIR__/hooks/no-skipci-on-tip.sh\""
           }
         ]
       }

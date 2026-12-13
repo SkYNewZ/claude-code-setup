@@ -31,7 +31,7 @@ donc plus pauvre que les fichiers locaux (registre raccourci, identifiants masqu
 
 | Quoi | Détail |
 |---|---|
-| Outils | `Brewfile` : ripgrep, fd, jq, yq, gh, glab, hyperfine, shellcheck, gitleaks, uv, node, bun, Skills Manager. Par npm : ccstatusline, playwright-cli, pdf-inspector. Claude Code s'il manque. |
+| Outils | `Brewfile` : ripgrep, fd, jq, yq, gh, glab, hyperfine, shellcheck, gitleaks, uv, node, bun, gnu-sed, Skills Manager. Par npm : ccstatusline, playwright-cli, pdf-inspector. Claude Code s'il manque. |
 | Configuration | Le dossier [`claude/`](claude) copié dans `~/.claude` (tableau ci-dessous). |
 | Git | `.claude/plans/`, `.claude/worktrees/` et `**/.claude/settings.local.json` ajoutés au gitignore global. |
 | Plugins | Les marketplaces et plugins de [`claude/plugins.json`](claude/plugins.json). Activés ou non selon `enabledPlugins` de `settings.json`. |
@@ -42,12 +42,12 @@ donc plus pauvre que les fichiers locaux (registre raccourci, identifiants masqu
 | Fichier | Rôle |
 |---|---|
 | [`CLAUDE.md`](claude/CLAUDE.md) | Instructions globales, chargées à chaque session : Git, shell, code, méthode, boucle de vérification. |
-| [`rules/`](claude/rules) | Règles. `context7.md` et `little-snitch.md` sont toujours chargées ; `go`, `ios`, `typescript`, `python`, `postgresql`, `ci-github` se chargent selon les fichiers ouverts. |
+| [`rules/`](claude/rules) | Règles. `context7.md` est toujours chargée ; `go`, `ios`, `typescript`, `python`, `rust`, `postgresql`, `ci-github` se chargent selon les fichiers ouverts. |
 | [`agents/`](claude/agents) | `implementer` (code une tâche cadrée), `quality-reviewer` (relit un diff), `spec-reviewer` (compare un diff au plan approuvé). |
 | [`hooks/`](claude/hooks) | `no-skipci-on-tip.sh` : bloque le push d'un commit `[skip ci]` par l'agent. |
 | [`settings.json`](claude/settings.json) | Modèles, mode `auto`, autorisations, verrous, plugins activés. Les chemins de la machine (`__HOME__`, `__CLAUDE_DIR__`, `__BREW_PREFIX__`) sont remplacés à l'installation. |
 | [`HARNESS-REGISTER.md`](claude/HARNESS-REGISTER.md) | Registre : pourquoi chaque règle, verrou et hook existe, et quand le revoir. |
-| [`commands/`](claude/commands), [`scripts/`](claude/scripts), [`docs/`](claude/docs), [`mods/`](claude/mods) | Commande `/perf-audit`, mise à jour des plugins, diagnostic Little Snitch, deux mods d'interface. |
+| [`commands/`](claude/commands), [`scripts/`](claude/scripts), [`mods/`](claude/mods) | Commande `/perf-audit`, mise à jour des plugins, un mod d'interface (rythme du quota hebdomadaire). |
 
 ## Le skill `/bootstrap`
 
@@ -115,17 +115,27 @@ Ce que le script ne peut pas faire :
 2. Lancer `claude` et se connecter.
 3. Dans l'app desktop : rebrancher les connecteurs (Sentry, Gmail, Stripe…).
 4. Clé Context7 : `export CONTEXT7_API_KEY=…` avant `./setup.sh`, ou relancer le script après.
-5. Skills : ouvrir Skills Manager et restaurer depuis le dépôt privé `skills`.
-6. Hooks `device` : ils ne sont pas dans ce dépôt, à rajouter à la main dans `settings.json` si
-   l'appareil est branché.
-7. Little Snitch : autoriser les connexions de `claude`, `gh`, `git`, `node` et `brew` à la première alerte.
+5. Skills : les restaurer depuis leur propre sauvegarde (Skills Manager ou copie dans `~/.claude/skills/`) ; ils ne
+   sont pas dans ce dépôt.
+6. GNU sed : `claude/CLAUDE.md` suppose que `sed` est GNU sed. Ajouter `$(brew --prefix)/opt/gnu-sed/libexec/gnubin`
+   en tête du `PATH` (dans `~/.zshrc`).
 
 ## Mettre à jour ce dépôt
 
 La sauvegarde est manuelle. Dans une session Claude Code ouverte sur ce dépôt : `/backup-claude-setup`.
 Le skill lance `./sync.sh`, qui prépare l'export dans un dossier temporaire et ne remplace `claude/` que si
-tout est propre : aucun chemin personnel, terme privé, nom de mémoire, section inconnue du registre ni
-secret (gitleaks).
+tout est propre. Il refuse, dans l'export, les autres fichiers publiés et les messages des commits non poussés :
+
+- un chemin personnel, un terme de `.private-patterns`, un nom de mémoire, un secret (gitleaks) ;
+- un nom d'utilisateur, de machine ou de compte, lu sur la machine au lancement (seuls `LICENSE` et l'URL du
+  dépôt peuvent le porter) ;
+- une adresse du réseau local, un hôte `.local` ou `.lan`, une adresse e-mail ;
+- dans `settings.json`, un chemin vers un fichier absent de l'export et non gardé ;
+- une règle toujours chargée hors de la liste `ALWAYS_RULES` ;
+- une section ou une colonne inconnue du registre. La colonne « Why » n'est jamais publiée.
+
+Les mods, hooks, plugins et marketplaces dont le nom contient un terme de `.private-patterns` sont retirés
+de l'export. `./sync.sh --check` fait tous les contrôles sans toucher à `claude/`.
 
 `sync.sh` lit ses termes privés dans `.private-patterns`, un fichier local jamais commité (une expression
 régulière par ligne). Sans ce fichier, l'export est refusé.
@@ -133,7 +143,8 @@ régulière par ligne). Sans ce fichier, l'export est refusé.
 ## Ce qui n'est pas ici
 
 `~/.claude.json` (clés), `settings.local.json`, les mémoires, l'historique des sessions, les tâches
-planifiées, les skills (dépôt à part) et les agents `impeccable-*` (réinstallés par leur skill).
+planifiées, les skills (dépôt à part), les agents `impeccable-*` (réinstallés par leur skill), la règle et le
+diagnostic Little Snitch (ils supposent ce pare-feu) et les mods ou hooks d'appareils locaux.
 
 ## Licence
 

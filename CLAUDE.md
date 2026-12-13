@@ -9,6 +9,7 @@ bare Mac. macOS + Homebrew only. `README.md` is the user documentation, in Frenc
 
 ```bash
 ./sync.sh                                                # export ~/.claude → claude/, sanitized, then scan
+./sync.sh --check                                        # every check, unpushed commit messages included; claude/ untouched
 ./setup.sh                                               # full restore: tools, config, gitignore, plugins, MCP
 CLAUDE_CONFIG_DIR="$(mktemp -d)" ./setup.sh --config-only   # restore test: copies claude/ only, touches nothing else
 shellcheck setup.sh sync.sh                              # must print nothing
@@ -23,10 +24,15 @@ After any change to `sync.sh` or `setup.sh`: shellcheck, the restore test, then 
 Two scripts mirror each other around `claude/`:
 
 - `sync.sh` (source Mac → repo) copies a fixed list from `~/.claude` into a temporary directory, then sanitizes:
-  `settings.json` becomes a template (`__CLAUDE_DIR__`, `__HOME__`, `__BREW_PREFIX__`; hooks of local-only devices
-  dropped), `plugins.json` is generated from the plugin state files, the register keeps only the sections of
-  `PUBLIC_SECTIONS` (an unknown section stops the export). It refuses on an absolute home path, a term of
-  `.private-patterns`, the name of any memory file or a gitleaks hit, and replaces `claude/` only when clean.
+  `settings.json` becomes a template (`__CLAUDE_DIR__`, `__HOME__`, `__BREW_PREFIX__`), `plugins.json` is generated
+  from the plugin state files. Mods, hooks, plugins and marketplaces whose name matches `.private-patterns` are
+  dropped. The register keeps only the sections of `PUBLIC_SECTIONS` and the columns of `REGISTER_COLUMNS` (the
+  `Why` column is cut); an unknown section or column stops the export, and so does an always-loaded rule outside
+  `ALWAYS_RULES` or a settings path that is neither shipped nor guarded. The scans cover the export, every other
+  published file and the unpushed commit messages: absolute home path, `.private-patterns` term, memory name,
+  identity term read at run time (git user, `$USER`, host, `id -F`, remote owner; only `LICENSE` and the repo URL
+  may carry it), local network address or host, e-mail, gitleaks. `claude/` is replaced only when clean;
+  `--check` runs everything and replaces nothing.
 - `setup.sh` (repo → new Mac) installs `Brewfile` and three npm tools, copies `claude/` into the config dir (it asks before
   replacing files that differ, unless `--force`, and keeps a `.bak-<timestamp>`), renders the placeholders, then adds marketplaces, plugins and the Context7 MCP.
 

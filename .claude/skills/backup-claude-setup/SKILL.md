@@ -23,7 +23,8 @@ Never copy a file into `claude/` by hand and never edit `claude/` directly: the 
 5. Show the user the list of changed files with one line each on what changed.
 6. `git add claude/` plus any other path the user confirmed. Never `git add -A`.
 7. Commit: Conventional Commits, `chore(config): …`, body of 3 to 6 past-tense bullets.
-8. `git push origin main` only when the user asked to push in this request. Otherwise ask.
+8. `bash sync.sh --check`: it also scans the messages of the commits not pushed yet. Then `git push origin main`,
+   only when the user asked to push in this request. Otherwise ask.
 
 ## When the export is refused, or the diff shows something private
 
@@ -33,6 +34,11 @@ Never copy a file into `claude/` by hand and never edit `claude/` directly: the 
 | You spot a private term the scan missed | Add its regex to `.private-patterns` (local, gitignored, no blank line), rerun: it must now be refused. Then fix as above. |
 | gitleaks reports a secret | Tell the user which file holds it, never print the value. The secret leaves the source file; no allowlist. |
 | A new file type should be published or excluded | Change the `rsync` list in `sync.sh`, and the table in `README.md`. |
+| An identity term is reported | A user, host or account name read from this machine. Remove it from the source; only `LICENSE` and the repository URL may carry it. |
+| A local network address or an e-mail is reported | Remove it from the source; examples use `example.com` and public addresses. |
+| A missing path in `settings.json` | Ship the file, or guard the command with `[ ! -f '<path>' ] \|\|`. |
+| An always-loaded rule or a register column is unknown | Add it to `ALWAYS_RULES` or `REGISTER_COLUMNS` only if it is meant for anyone; otherwise give the rule `paths` or filter the column. |
+| A device, mod or plugin must stay local | Add its name to `.private-patterns`: `sync.sh` drops matching mods, hooks, plugins and marketplaces. |
 | `.private-patterns` is missing (new machine) | Ask the user for the terms. Never run the export without it. |
 
 Source or filter: edit the source in `~/.claude` when the term has no use there; add a `sync.sh` filter when
