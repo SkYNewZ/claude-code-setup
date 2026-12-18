@@ -9,7 +9,7 @@
 
 - rg over grep; fd over find; jq / yq; gh and glab (no scraping); hyperfine to compare; pdf-inspector for PDFs.
 - Never poll in a loop: one blocking call (`gh run watch`, `gh pr checks --watch`, `--wait`) or Monitor.
-- `sed` on this Mac is GNU sed (Homebrew): `sed -i 's/a/b/' file`, never `sed -i ''`. Check the effect after editing. zsh does not split words: use an array or `${=var}`.
+- `sed` on this Mac is GNU sed (Homebrew): `sed -i 's/a/b/' file`, never `sed -i ''`. Check the effect after editing. zsh does not split words: use an array or `${=var}` (blocked by the hook `~/.claude/hooks/zsh-word-split.sh`).
 
 ## Code
 

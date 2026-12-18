@@ -44,7 +44,7 @@ donc plus pauvre que les fichiers locaux (registre raccourci, identifiants masqu
 | [`CLAUDE.md`](claude/CLAUDE.md) | Instructions globales, chargées à chaque session : Git, shell, code, méthode, boucle de vérification. |
 | [`rules/`](claude/rules) | Règles. `context7.md` est toujours chargée ; `go`, `ios`, `typescript`, `python`, `rust`, `postgresql`, `ci-github` se chargent selon les fichiers ouverts. |
 | [`agents/`](claude/agents) | `implementer` (code une tâche cadrée), `quality-reviewer` (relit un diff), `spec-reviewer` (compare un diff au plan approuvé). |
-| [`hooks/`](claude/hooks) | `no-skipci-on-tip.sh` : bloque le push d'un commit `[skip ci]` par l'agent. |
+| [`hooks/`](claude/hooks) | `no-skipci-on-tip.sh` : bloque le push d'un commit `[skip ci]` par l'agent. `zsh-word-split.sh` : bloque une commande qui range plusieurs mots dans une variable puis l'utilise sans guillemets (zsh ne la découpe pas). |
 | [`settings.json`](claude/settings.json) | Modèles, mode `auto`, autorisations, verrous, plugins activés. Les chemins de la machine (`__HOME__`, `__CLAUDE_DIR__`, `__BREW_PREFIX__`) sont remplacés à l'installation. |
 | [`HARNESS-REGISTER.md`](claude/HARNESS-REGISTER.md) | Registre : pourquoi chaque règle, verrou et hook existe, et quand le revoir. |
 | [`commands/`](claude/commands), [`scripts/`](claude/scripts), [`mods/`](claude/mods) | Commande `/perf-audit`, mise à jour des plugins, un mod d'interface (rythme du quota hebdomadaire). |
