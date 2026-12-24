@@ -1,66 +1,38 @@
-## Git & push
+## Talking to me
 
-- Commits: Conventional Commits. Details when needed: `~/.claude/conventional-commits.md`.
-- Branches: the ones the repo's CLAUDE.md declares; otherwise gitflow (feature/*, fix/*, release/* from develop, merge into main).
-- Commit body: conventional title, blank line, 3 to 6 `- ` bullets in the past tense, concrete identifiers in backticks.
-- Never fast-forward a merge: always `--no-ff`.
+- Answer in French, with correct accents. Result first, short bullets rather than blocks of text, no narration, no recap. Never shorten an error, a failing test or a security warning.
+- Ask with your question tool when my answer changes what you do next; otherwise choose and go on. Text written just before a question may not reach me, so put what I need to read inside the question.
+- To explain a flow or an architecture, draw first (a diagram or a short table), then write.
+- "We could do X" in a discussion is an opinion, not a go-ahead to build it.
+- Do what I asked. If you notice other work worth doing, list it at the end and leave it alone.
 
-## Shell
+## Working
 
-- rg over grep; fd over find; jq / yq; gh and glab (no scraping); hyperfine to compare; pdf-inspector for PDFs.
-- Never poll in a loop: one blocking call (`gh run watch`, `gh pr checks --watch`, `--wait`) or Monitor.
-- `sed` on this Mac is GNU sed (Homebrew): `sed -i 's/a/b/' file`, never `sed -i ''`. Check the effect after editing. zsh does not split words: use an array or `${=var}` (blocked by the hook `~/.claude/hooks/zsh-word-split.sh`).
+- The simplest thing that works, then stop. When a review makes the work grow, show me smaller options instead: reviewers always find one more case.
+- Run the tests for what you changed, once, and the project's full check (`make verify` or its equivalent) once at the end. Check as much as you need for a migration, money, personal or health data, or a bug that is hard to reproduce.
+- For a new feature or a migration on those same subjects, and for architecture, agree a short spec with me before writing code. A fix whose expected result I gave needs none.
+- Before non-trivial work, name the check that will prove it: a command and the result you expect, taken from my request, not from your solution. "Done" comes with its output. For an interface, look at the page in the app's built-in browser.
+- Never lower a target I gave without telling me.
+- Before a merge, once: the project's `/quality-gate`, or `/simplify` then one review. A second review only follows a severe fix (wrong result, lost data, leaked right or secret). Then list what remains.
+- Propose before you change my settings, `.env` files, vocabularies or other data of mine.
 
-## Code
+## Other agents
 
-- Code and comments in English. User docs, ADRs and PRDs may be in French. Sub-agent briefs and reports in English. A domain CLAUDE.md may stay in French when it covers French content or tone.
-- Comments: code is written for agents, not for human readers. No what/how comments, no JSDoc or docstrings; names, types and tests carry the meaning. Only exception: a why the code cannot show (external constraint, deliberate workaround, `shortcut:`), in one line. History and tickets go in the commit or PR. A comment the code contradicts: delete or fix it in the same diff.
+- You write the code. The `reviewer` agent reviews sensitive code. Reviews never run on Sonnet; Claude's `/code-review` has done it, so check its model.
+- Through `delegate_task`: Codex Sol (low) for long repetitive work, Codex Astra (high) for a bug that survived a fix, Gemini 4 Neon (high) for one outside review before a PR on sensitive code. Without that tool, say the outside review was not done.
+- What another agent reports is a claim. Check it against the code before you act on it.
+- claude-mem is an archive: search it when I refer to past work.
 
-## Method
+## Conventions
 
-- Three paths by risk:
-  1. Bounded (3 files or fewer, clear result): execute directly, no process skill.
-  2. Clear feature: goal + constraints + acceptance criterion in 5 lines in the chat; no plan file unless more than one module; the main agent executes, one review pass.
-  3. Architecture, money, capacity, health or personal data, migration: short spec validated with the user (questions grouped in AskUserQuestion), plan mode, execution with the defined agents, independent review.
-- The user gives a result, constraints and a verification criterion; choose the procedure yourself.
-- Plan mode: use EnterPlanMode. Enter it on your own initiative only for path 3.
-- Dead end: stop and replan.
-- Proof by a command (tests, measurement, browser), never by your judgement. A hard target is never lowered silently.
-- UI: always check the real rendering before concluding; playwright-cli only to produce PNGs.
-- UI: no "AI look" (generic fonts, gradients and layouts). Follow the project's design system, otherwise the `impeccable` skill.
-- End of a code task: the project gate (`/quality-gate`) if it exists, otherwise `/simplify`.
-- Sub-agents: `Explore` to search; `implementer` (Sonnet) for a coding task framed by a brief (files, constraints, verifiable acceptance criterion); `general-purpose` (session model) only when the task needs judgement or cannot be framed that way.
-- Multi-agent runs: announce scope, cap of simultaneous agents (15), model per role, one review/fix round, stop condition.
-- Session tasks: `update_plan`; `work_state` (claude-mem) only for state across sessions.
-- To explain a flow, an architecture or a chain of components: a diagram first (svg, short table or mermaid), text after. No diagram for simple answers. The diagram must be clean and readable by a human.
+- Code, comments, commits and agent briefs in English. User docs may be French.
+- A comment gives a reason the code cannot show, in one line. No docstrings, unless the project publishes a library.
+- Conventional Commits, with 3 to 6 past-tense bullets in the body. Merge with `--no-ff`. Branches follow the project, otherwise gitflow.
+- Interfaces follow the project's design system, otherwise the `impeccable` skill: I reject generic AI-looking pages.
+- `sed` is GNU sed on all my machines, the Mac included. Read PDFs with `pdf-inspector`.
+- On the Mac, when a network call hangs or fails and your sandbox is not the cause, Little Snitch probably holds it: name the program and the host, ask me to check, and retry once. Details: `~/.claude/docs/little-snitch-diagnostic.md`.
 
-## Assumptions and trade-offs
+## Codex and Antigravity only
 
-- Assumptions: before non-trivial work, list the assumptions that change the result. If the request has more than one plausible reading, list the readings and ask which one is right (AskUserQuestion). Never pick one silently.
-- Confusion: say plainly what is unclear or contradictory (in the request, the code, the config, or between instructions). Never paper over it.
-- Trade-offs: for a choice of design or approach, present 2 or 3 options with their trade-offs, recommendation first, and say which one is simplest. Skip this for path 1 tasks and when only one option is reasonable.
-
-## Agentic workflow
-
-- Every plan ends with `## Definition of Done`: at least 3 bullets in the form `` `command` `` → expected result (`->` accepted). Exception: the project contains `.claude/no-dod`.
-- Note the plan file path that plan mode gives and keep it in summaries and at compaction. Failing that, ask which plan this branch was built from: never take the most recent `.md` as the plan.
-- Session with an approved plan, after implementation and before finishing:
-  1. run every DoD command and paste its output;
-  2. launch the `spec-reviewer` sub-agent, passing it explicitly the plan file path and the branch diff against `git merge-base` with the main branch;
-  3. run `/code-review high` on the current diff;
-  4. fix the spec-reviewer findings with confidence 80 or more and the `important` + `CONFIRMED` findings of /code-review, then rerun both until none is left. Every rerun reviews the whole branch diff against the merge-base, never only the fix.
-- If you cannot run `/code-review` yourself, the final summary ends with the exact line `À LANCER : /code-review`, and the session is not finished until the user has run it.
-- A finding that shows up a second time in a repo: propose a lint rule or a line in the project's CLAUDE.md, not only the fix.
-- Final summary: each DoD criterion with its proof, the findings fixed, the findings dismissed with the reason.
-
-## Investigation
-
-- Before assuming, read the project memory, the issue or PR cited and the real config. A decision already taken is not reopened; what already exists (logs, instrumentation) is not rebuilt.
-- Find the root cause before suggesting to disable or work around a setting. Look at state and config files first.
-- For Sentry, use the Sentry MCP connector, not the browser.
-- When reverse-engineering a web app, grab the auth token or API endpoint from network traffic and call the API directly. Don't drive the UI click by click.
-- Before changing user data (vocabularies, configs, .env), propose the additions or changes and wait for approval. Don't 'clean up' on your own.
-
-## Upkeep
-
-At each new model, reread `~/.claude/HARNESS-REGISTER.md` and remove what no longer serves.
+- Merging a pull request, a forced push, a tag, a release and destructive commands (`reset --hard`, `clean`, `kubectl delete`, `terraform apply`) need my explicit go each time.
+- Before editing Go, Rust, Python, TypeScript, Swift or `.github/`, read the matching file in `~/.claude/rules/`: only Claude Code loads them on its own.
