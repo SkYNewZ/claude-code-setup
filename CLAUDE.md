@@ -3,25 +3,26 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Public backup of a personal Claude Code configuration (`~/.claude`), with the script that restores it on a
-bare Mac. macOS + Homebrew only. `README.md` is the user documentation, in French; code and this file are in English.
+bare Mac and the one that keeps a Linux machine in step. `README.md` is the user documentation, in French; code and this file are in English.
 
 ## Commands
 
 ```bash
 ./sync.sh                                                # export ~/.claude → claude/, sanitized, then scan
 ./sync.sh --check                                        # every check, unpushed commit messages included; claude/ untouched
-./setup.sh                                               # full restore: tools, config, gitignore, plugins, MCP
-CLAUDE_CONFIG_DIR="$(mktemp -d)" ./setup.sh --config-only   # restore test: copies claude/ only, touches nothing else
-shellcheck setup.sh sync.sh                              # must print nothing
+./setup.sh                                               # full restore: tools, config, gitignore, plugins
+CLAUDE_CONFIG_DIR="$(mktemp -d)" ./setup.sh --config-only   # restore test: claude/ only, nothing outside that directory
+shellcheck setup.sh sync.sh pull.sh                      # must print nothing
 gitleaks detect --source . --no-banner                   # history scan
 ```
 
-After any change to `sync.sh` or `setup.sh`: shellcheck, the restore test, then `./sync.sh && git status --short`
-(a second export must leave the tree unchanged).
+After any change to a script: shellcheck, the restore test, then `./sync.sh && git status --short`
+(a second export must leave the tree unchanged). The restore test skips `install_shared`: run `setup.sh --config-only`
+or `pull.sh` with a temporary `HOME` holding empty `.codex` and `.gemini` directories to cover it.
 
 ## Architecture
 
-Two scripts mirror each other around `claude/`:
+Three scripts work around `claude/`:
 
 - `sync.sh` (source Mac → repo) copies a fixed list from `~/.claude` into a temporary directory, then sanitizes:
   `settings.json` becomes a template (`__CLAUDE_DIR__`, `__HOME__`, `__BREW_PREFIX__`), `plugins.json` is generated
@@ -34,7 +35,12 @@ Two scripts mirror each other around `claude/`:
   may carry it), local network address or host, e-mail, gitleaks. `claude/` is replaced only when clean;
   `--check` runs everything and replaces nothing.
 - `setup.sh` (repo → new Mac) installs `Brewfile` and three npm tools, copies `claude/` into the config dir (it asks before
-  replacing files that differ, unless `--force`, and keeps a `.bak-<timestamp>`), renders the placeholders, then adds marketplaces, plugins and the Context7 MCP.
+  replacing files that differ, unless `--force`, and keeps a `.bak-<timestamp>`), renders the placeholders, then adds marketplaces and plugins.
+  `install_shared` moves the instructions to `~/.agents/AGENTS.md`, links every agent to it, and generates the
+  Codex and Antigravity reviewers from `agents/reviewer.md`: that file is the only one to edit.
+- `pull.sh` (repo → Linux machine) runs daily from `systemd/`: fast-forward only, never pushes, sets aside the files
+  dropped from `claude/`, then runs `setup.sh --config-only --force`. The last applied commit is written at the end,
+  so an interrupted run starts again. A push to `main` therefore changes that machine without anyone looking.
 
 `claude/` is generated: never edit it by hand, change the source in `~/.claude` or the filters in `sync.sh`.
 `claude/CLAUDE.md` is the exported global instruction file, not this repository's instructions.

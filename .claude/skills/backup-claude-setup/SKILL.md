@@ -55,10 +55,10 @@ scan pass, no push "to fix it in the next commit". A pushed commit on a public r
 `scheduled-tasks/`, anything from the employer, the hooks of local-only devices. If the user asks to add
 one of these, say why it is excluded and ask them to confirm in plain words before changing `sync.sh`.
 
-## After a change to sync.sh or setup.sh
+## After a change to a script
 
 ```bash
-shellcheck setup.sh sync.sh
+shellcheck setup.sh sync.sh pull.sh
 CLAUDE_CONFIG_DIR="$(mktemp -d)" bash setup.sh --config-only
 bash sync.sh && git status --short
 ```

@@ -9,11 +9,11 @@ SRC="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 OUT="$REPO/claude"
 PATTERNS="$REPO/.private-patterns"
 PUBLIC_SECTIONS="Rules|Locks|Hooks|Disabled tools|Dropped|Lock limits"
-PRIVATE_SECTIONS="Accepted risks|Stale memories"
+PRIVATE_SECTIONS="Accepted risks|Stale memories|Rollback"
 REGISTER_COLUMNS="Item|Lock|Added|Review|Proof|Date"
-ALWAYS_RULES="context7"
+ALWAYS_RULES="pstack-models"
 # Machine-specific files: they assume a tool a fresh Mac does not have.
-EXCLUDED=(little-snitch.md little-snitch-diagnostic.md)
+EXCLUDED=(little-snitch-diagnostic.md)
 LOCAL_IP='\b(10(\.[0-9]{1,3}){3}|192\.168(\.[0-9]{1,3}){2}|172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]{1,3}){2}|169\.254(\.[0-9]{1,3}){2})\b'
 LOCAL_HOST='\b[A-Za-z0-9-]+\.(local|lan|internal|home\.arpa)([^.A-Za-z0-9_-]|$)'
 EMAIL='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
@@ -140,6 +140,8 @@ jq --arg dir "$SRC" --arg home "$HOME" --arg brew "$(brew --prefix)" --argjson d
 	| if .enabledPlugins then .enabledPlugins |= with_entries(select(.key | kept)) else . end
 	| if .extraKnownMarketplaces then .extraKnownMarketplaces |= with_entries(select(.key | kept)) else . end
 	| if .env.CLAUDE_CODE_PLUGIN_DIRS then .env.CLAUDE_CODE_PLUGIN_DIRS |= (split(":") | map(select(kept)) | join(":")) else . end
+	# It would name personal connectors, which no scan below knows.
+	| del(.deniedMcpServers)
 	| if .env.CLAUDE_CODE_PLUGIN_DIRS == "" then del(.env.CLAUDE_CODE_PLUGIN_DIRS) else . end
 	| walk(if type == "string"
 		then swap($dir; "__CLAUDE_DIR__") | swap("$HOME/.claude/"; "__CLAUDE_DIR__/") | swap($home + "/.claude/"; "__CLAUDE_DIR__/")

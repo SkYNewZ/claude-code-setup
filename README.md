@@ -1,9 +1,11 @@
 # claude-code-setup
 
 Ma configuration [Claude Code](https://code.claude.com) : instructions globales, règles, agents, hooks,
-verrous de permissions, et un script pour retrouver le même environnement sur un Mac neuf.
+verrous de permissions. Un script retrouve le même environnement sur un Mac neuf, un autre garde une machine
+Linux à jour. Codex, Antigravity et OpenCode partagent les mêmes instructions.
 
-Aucun secret n'est versionné. macOS et Homebrew uniquement.
+Aucun secret n'est versionné. L'installation complète demande macOS et Homebrew ; la configuration seule
+s'installe aussi sous Linux.
 
 ## Installer sur un Mac neuf
 
@@ -22,10 +24,30 @@ cd ~/src/claude-code-setup && ./setup.sh
 
 Un fichier déjà identique n'est pas touché. Si des fichiers existent et diffèrent, le script les liste et
 demande avant de les remplacer (`--force` pour ne pas demander) ; chacun est sauvegardé en `.bak-<date>`.
-`./setup.sh --config-only` ne copie que la configuration.
+Les instructions et le relecteur des autres agents sont remplacés sans question, avec la même sauvegarde.
+`./setup.sh --config-only` n'installe que la configuration, sans changer les plugins activés.
 
 Sur le Mac d'origine, ce script est une restauration, pas une mise à jour : la copie du dépôt est nettoyée,
 donc plus pauvre que les fichiers locaux (registre raccourci, identifiants masqués, hooks locaux absents).
+
+## Garder une autre machine à jour
+
+[`pull.sh`](pull.sh) suit `origin/main` sans jamais pousser. À chaque nouveau commit, il applique `claude/` :
+le dépôt gagne, et un fichier local différent est d'abord sauvegardé en `.bak-<date>`. Un fichier retiré du
+dépôt est renommé de la même façon. Aucun plugin ni outil n'est installé : la machine garde sa propre liste de
+plugins activés.
+
+Sous Linux avec systemd (WSL compris), une fois par jour et deux minutes après le démarrage :
+
+```bash
+git clone https://github.com/SkYNewZ/claude-code-setup.git ~/src/claude-code-setup
+systemctl --user enable --now ~/src/claude-code-setup/systemd/claude-code-setup.{service,timer}
+```
+
+| Besoin | Commande |
+|---|---|
+| Synchroniser tout de suite | `~/src/claude-code-setup/pull.sh` |
+| Voir le dernier passage | `journalctl --user -u claude-code-setup -n 20` |
 
 ## Ce que le script installe
 
@@ -33,21 +55,21 @@ donc plus pauvre que les fichiers locaux (registre raccourci, identifiants masqu
 |---|---|
 | Outils | `Brewfile` : ripgrep, fd, jq, yq, gh, glab, hyperfine, shellcheck, gitleaks, uv, node, bun, gnu-sed, Skills Manager. Par npm : ccstatusline, playwright-cli, pdf-inspector. Claude Code s'il manque. |
 | Configuration | Le dossier [`claude/`](claude) copié dans `~/.claude` (tableau ci-dessous). |
+| Autres agents | Le texte de `CLAUDE.md` est placé dans `~/.agents/AGENTS.md`, et Claude Code, Codex, Antigravity et OpenCode le lisent par un lien. Codex et Antigravity reçoivent aussi l'agent `reviewer`. Un outil dont le dossier n'existe pas est ignoré. |
 | Git | `.claude/plans/`, `.claude/worktrees/` et `**/.claude/settings.local.json` ajoutés au gitignore global. |
 | Plugins | Les marketplaces et plugins de [`claude/plugins.json`](claude/plugins.json). Activés ou non selon `enabledPlugins` de `settings.json`. |
-| MCP | Context7, avec la clé lue dans la variable `CONTEXT7_API_KEY` si elle existe. |
 
 ## Contenu de `claude/`
 
 | Fichier | Rôle |
 |---|---|
-| [`CLAUDE.md`](claude/CLAUDE.md) | Instructions globales, chargées à chaque session : Git, shell, code, méthode, boucle de vérification. |
-| [`rules/`](claude/rules) | Règles. `context7.md` est toujours chargée ; `go`, `ios`, `typescript`, `python`, `rust`, `postgresql`, `ci-github` se chargent selon les fichiers ouverts. |
-| [`agents/`](claude/agents) | `implementer` (code une tâche cadrée), `quality-reviewer` (relit un diff), `spec-reviewer` (compare un diff au plan approuvé). |
+| [`CLAUDE.md`](claude/CLAUDE.md) | Instructions globales, chargées à chaque session : réponses, méthode, autres agents, conventions. |
+| [`rules/`](claude/rules) | Règles. `pstack-models.md` (modèles du skill pstack) est toujours chargée ; `go`, `ios`, `typescript`, `python`, `rust`, `ci-github` se chargent selon les fichiers ouverts. |
+| [`agents/`](claude/agents) | `reviewer` : relit un diff sensible, et le compare au plan s'il y en a un. |
 | [`hooks/`](claude/hooks) | `no-skipci-on-tip.sh` : bloque le push d'un commit `[skip ci]` par l'agent. `zsh-word-split.sh` : bloque une commande qui range plusieurs mots dans une variable puis l'utilise sans guillemets (zsh ne la découpe pas). |
 | [`settings.json`](claude/settings.json) | Modèles, mode `auto`, autorisations, verrous, plugins activés. Les chemins de la machine (`__HOME__`, `__CLAUDE_DIR__`, `__BREW_PREFIX__`) sont remplacés à l'installation. |
 | [`HARNESS-REGISTER.md`](claude/HARNESS-REGISTER.md) | Registre : pourquoi chaque règle, verrou et hook existe, et quand le revoir. |
-| [`commands/`](claude/commands), [`scripts/`](claude/scripts), [`mods/`](claude/mods) | Commande `/perf-audit`, mise à jour des plugins, un mod d'interface (rythme du quota hebdomadaire). |
+| [`commands/`](claude/commands), [`scripts/`](claude/scripts), [`mods/`](claude/mods) | Commandes `/perf-audit` et `/upgrade-all`, mise à jour des plugins, deux mods d'interface (rythme du quota hebdomadaire, décors jour et nuit). |
 
 ## Le skill `/bootstrap`
 
@@ -67,39 +89,23 @@ déjà, montre le diff avant de remplacer un fichier et ne commite jamais. Tests
 
 ## La méthode
 
-### Trois chemins selon le risque
-
-| Chemin | Quand | Ce que fait l'agent |
-|---|---|---|
-| 1. Borné | 3 fichiers ou moins, résultat clair | Exécute directement. |
-| 2. Fonctionnalité claire | Le besoin tient en quelques lignes | Écrit but, contraintes et critère d'acceptation dans le chat, exécute, une passe de relecture. |
-| 3. Risqué | Architecture, argent, capacité, migration | Courte spec validée, mode plan, exécution, relecture indépendante. |
-
-### La boucle Definition of Done
-
-Tout plan se termine par une section `## Definition of Done` : au moins trois lignes de la forme
-`commande` → résultat attendu. Une fois le plan approuvé et le code écrit, l'agent ne peut pas conclure
-sur son propre jugement : il exécute chaque commande, puis deux relecteurs indépendants passent.
-
-![Boucle Definition of Done](docs/dod-loop.svg)
-
-- Les plans vivent dans `./.claude/plans/` du projet, jamais commités (gitignore global).
-- `spec-reviewer` reçoit le chemin du plan et le diff de la branche. Il ne rapporte que les écarts dont il
-  est sûr à 80 % ou plus.
-- `/code-review high` cherche les bugs. Seuls les findings `important` et `CONFIRMED` sont à corriger.
-- Un projet peut se dispenser de la règle avec un fichier `.claude/no-dod`.
+| Moment | Ce que fait l'agent |
+|---|---|
+| Avant | Pour l'architecture, une nouvelle fonctionnalité ou une migration sur un sujet sensible (argent, données personnelles, santé) : une courte spec validée. Pour tout travail non trivial : il nomme la commande qui prouvera le résultat. |
+| Pendant | La solution la plus simple qui marche. Les tests de ce qui change, une fois. |
+| Avant un merge | Le `/quality-gate` du projet, sinon `/simplify` puis une relecture. Une seconde relecture ne suit qu'un correctif grave. |
 
 ### Les verrous
 
 Claude Code tourne en mode `auto`. Ces actions demandent quand même un clic, par des règles
-`permissions.ask` (109 au total) :
+`permissions.ask` (126 au total) :
 
 | Verrou | Exemples |
 |---|---|
 | Merge | `gh pr merge`, `glab mr merge`, merge par API ou MCP, auto-merge |
 | Git destructeur | `git reset --hard`, `git clean`, push forcé |
 | Release | push d'un tag `vX.Y.Z`, `--tags`, `gh release create` |
-| Infra | `kubectl delete`, `helm uninstall`, `terraform apply`, `docker volume rm`, `docker system prune` |
+| Infra | `kubectl delete`, `helm uninstall`, `terraform apply`, `docker volume prune`, `docker system prune` |
 | Mail | envoi par Gmail ou Resend |
 | Paiement | écriture par l'API Stripe |
 | Déploiement | toute écriture Dokploy (déployer, modifier, supprimer, arrêter…) |
@@ -114,7 +120,7 @@ Ce que le script ne peut pas faire :
 1. `gh auth login` et `glab auth login`.
 2. Lancer `claude` et se connecter.
 3. Dans l'app desktop : rebrancher les connecteurs (Sentry, Gmail, Stripe…).
-4. Clé Context7 : `export CONTEXT7_API_KEY=…` avant `./setup.sh`, ou relancer le script après.
+4. Serveurs MCP (Context7…) : les ajouter dans T3 Code. Aucun n'est global dans Claude Code.
 5. Skills : les restaurer depuis leur propre sauvegarde (Skills Manager ou copie dans `~/.claude/skills/`) ; ils ne
    sont pas dans ce dépôt.
 6. GNU sed : `claude/CLAUDE.md` suppose que `sed` est GNU sed. Ajouter `$(brew --prefix)/opt/gnu-sed/libexec/gnubin`
@@ -143,8 +149,8 @@ régulière par ligne). Sans ce fichier, l'export est refusé.
 ## Ce qui n'est pas ici
 
 `~/.claude.json` (clés), `settings.local.json`, les mémoires, l'historique des sessions, les tâches
-planifiées, les skills (dépôt à part), les agents `impeccable-*` (réinstallés par leur skill), la règle et le
-diagnostic Little Snitch (ils supposent ce pare-feu) et les mods ou hooks d'appareils locaux.
+planifiées, les skills (dépôt à part), les agents `impeccable-*` (réinstallés par leur skill), le
+diagnostic Little Snitch (il suppose ce pare-feu), la liste des connecteurs refusés et les mods ou hooks d'appareils locaux.
 
 ## Licence
 

@@ -1,0 +1,7 @@
+[Unit]
+Description=Apply the latest claude-code-setup configuration
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/src/claude-code-setup/pull.sh
