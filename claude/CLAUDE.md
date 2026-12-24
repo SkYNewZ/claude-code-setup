@@ -18,7 +18,7 @@
 
 ## Other agents
 
-- You write the code. The `reviewer` agent reviews sensitive code. Reviews never run on Sonnet; Claude's `/code-review` has done it, so check its model.
+- The `reviewer` agent reviews sensitive code. Reviews never run on Sonnet; Claude's `/code-review` has done it, so check its model.
 - Through `delegate_task`: Codex Sol (low) for long repetitive work, Codex Astra (high) for a bug that survived a fix, Gemini 4 Neon (high) for one outside review before a PR on sensitive code. Without that tool, say the outside review was not done.
 - What another agent reports is a claim. Check it against the code before you act on it.
 - claude-mem is an archive: search it when I refer to past work.
