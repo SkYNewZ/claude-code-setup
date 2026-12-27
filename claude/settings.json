@@ -390,7 +390,6 @@
       "autoCompactWindow": 800000
     }
   },
-  "advisorModel": "fable",
   "awaySummaryEnabled": true,
   "askUserQuestionTimeout": "never",
   "dialogExpiry": "never",

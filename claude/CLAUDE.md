@@ -28,6 +28,7 @@
 - Code, comments, commits and agent briefs in English. User docs may be French.
 - A comment gives a reason the code cannot show, in one line. No docstrings, unless the project publishes a library.
 - Conventional Commits, with 3 to 6 past-tense bullets in the body. Merge with `--no-ff`. Branches follow the project, otherwise gitflow.
+- A repository whose `origin` host ends in `.ts.net` lives on my own forge, not GitHub. Use `gh` as on GitHub, without `--repo` or `GH_HOST`: it finds the forge from the remote. The exception is `gh api`, which calls github.com unless you pass `--hostname <origin host>`. End a branch with `gh pr create`; I decide the merge. When `gh` or the forge misbehaves, show me the command and its output instead of working around it.
 - Interfaces follow the project's design system, otherwise the `impeccable` skill: I reject generic AI-looking pages.
 - `sed` is GNU sed on all my machines, the Mac included. Read PDFs with `pdf-inspector`.
 - On the Mac, when a network call hangs or fails and your sandbox is not the cause, Little Snitch probably holds it: name the program and the host, ask me to check, and retry once. Details: `~/.claude/docs/little-snitch-diagnostic.md`.
