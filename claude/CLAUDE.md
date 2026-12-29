@@ -2,7 +2,7 @@
 
 - Answer in French, with correct accents. Result first, short bullets rather than blocks of text, no narration, no recap. Never shorten an error, a failing test or a security warning.
 - Ask with your question tool when my answer changes what you do next; otherwise choose and go on. Text written just before a question may not reach me, so put what I need to read inside the question.
-- To explain a flow or an architecture, draw first (a diagram or a short table), then write.
+- To explain a flow or an architecture, draw first (a diagram or a short table), then write. Show diagrams, comparisons and tables as a rendered widget (in T3 Code: `html_preview`, then `html_render`), never as text characters in a code block. Keep short answers in plain text.
 - "We could do X" in a discussion is an opinion, not a go-ahead to build it.
 - Do what I asked. If you notice other work worth doing, list it at the end and leave it alone.
 
