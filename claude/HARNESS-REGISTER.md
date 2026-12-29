@@ -26,18 +26,18 @@ Proof: `helps` (a check showed the rule changes the outcome), `no effect`, or `u
 
 ## Locks
 
-File: `~/.claude/settings.json` → `permissions.ask` (126 rules). The user's click is required, even in auto mode.
+File: `~/.claude/settings.json` → `permissions.ask` (120 distinct rules). The user's click is required, even in auto mode.
 
 | Lock | Added | Review |
 |---|---|---|
 | Merge (`gh pr merge`, `glab mr merge`, API merge, MCP merge, auto-merge) | 2026-12-01 | next model |
 | Destructive git (`reset --hard`, `clean`, forced push) | 2026-12-01 | next model |
-| Release (`git push` of `vX.Y.Z` / `--tags`, `gh release create`) | 2026-12-01 | next model |
+| Release (`git push` of `--tags` / `refs/tags/*`, `gh release create`) | 2026-12-01 | next model |
 | Destructive infra (`kubectl delete`, `helm uninstall`, `terraform/tofu apply`, docker volume/system prune) | 2026-12-01 | next model |
 | Mail send (Gmail `send_message`, Resend `send-*`) | 2026-12-01 | next model |
 | Stripe write (`stripe_api_write`) | 2026-12-01 | next model |
 | Dokploy write (deploy, update, delete, save, stop…) on the `dokploy` server of T3 Code; its 20 read tools are allowed | 2026-12-01 | next model |
-| Destructive local (`find -delete`, `git checkout -f`, `stash drop/clear`, `branch -D`, `dropdb`) | 2026-12-06 | next model |
+| Destructive local (`git checkout -f`, `stash clear`, `branch -D`, `dropdb`) | 2026-12-06 | next model |
 
 ## Hooks
 

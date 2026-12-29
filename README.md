@@ -98,13 +98,13 @@ déjà, montre le diff avant de remplacer un fichier et ne commite jamais. Tests
 ### Les verrous
 
 Claude Code tourne en mode `auto`. Ces actions demandent quand même un clic, par des règles
-`permissions.ask` (126 au total) :
+`permissions.ask` (120 règles distinctes) :
 
 | Verrou | Exemples |
 |---|---|
 | Merge | `gh pr merge`, `glab mr merge`, merge par API ou MCP, auto-merge |
 | Git destructeur | `git reset --hard`, `git clean`, push forcé |
-| Release | push d'un tag `vX.Y.Z`, `--tags`, `gh release create` |
+| Release | push avec `--tags` ou `refs/tags/…`, `gh release create` |
 | Infra | `kubectl delete`, `helm uninstall`, `terraform apply`, `docker volume prune`, `docker system prune` |
 | Mail | envoi par Gmail ou Resend |
 | Paiement | écriture par l'API Stripe |
