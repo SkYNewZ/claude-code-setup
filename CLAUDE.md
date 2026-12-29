@@ -12,7 +12,7 @@ bare Mac and the one that keeps a Linux machine in step. `README.md` is the user
 ./sync.sh --check                                        # every check, unpushed commit messages included; claude/ untouched
 ./setup.sh                                               # full restore: tools, config, gitignore, plugins
 CLAUDE_CONFIG_DIR="$(mktemp -d)" ./setup.sh --config-only   # restore test: claude/ only, nothing outside that directory
-shellcheck setup.sh sync.sh pull.sh                      # must print nothing
+shellcheck setup.sh sync.sh pull.sh pull-skills.sh       # must print nothing
 gitleaks detect --source . --no-banner                   # history scan
 ```
 
@@ -22,7 +22,7 @@ or `pull.sh` with a temporary `HOME` holding empty `.codex` and `.gemini` direct
 
 ## Architecture
 
-Three scripts work around `claude/`:
+Three scripts work around `claude/`, a fourth handles the skills:
 
 - `sync.sh` (source Mac → repo) copies a fixed list from `~/.claude` into a temporary directory, then sanitizes:
   `settings.json` becomes a template (`__CLAUDE_DIR__`, `__HOME__`, `__BREW_PREFIX__`), `plugins.json` is generated
@@ -41,6 +41,8 @@ Three scripts work around `claude/`:
 - `pull.sh` (repo → Linux machine) runs daily from `systemd/`: fast-forward only, never pushes, sets aside the files
   dropped from `claude/`, then runs `setup.sh --config-only --force`. The last applied commit is written at the end,
   so an interrupted run starts again. A push to `main` therefore changes that machine without anyone looking.
+- `pull-skills.sh` (skills backup → Linux machine) runs after `pull.sh` in the same service: pulls the Skills Manager
+  library, deploys `PRESETS` to `AGENTS`, and undeploys what left those presets since the last run. Skills deployed by hand stay.
 
 `claude/` is generated: never edit it by hand, change the source in `~/.claude` or the filters in `sync.sh`.
 `claude/CLAUDE.md` is the exported global instruction file, not this repository's instructions.

@@ -1,7 +1,8 @@
 [Unit]
-Description=Apply the latest claude-code-setup configuration
+Description=Apply the latest claude-code-setup configuration and skills
 
 [Service]
 Type=oneshot
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=%h/src/claude-code-setup/pull.sh
+ExecStart=%h/src/claude-code-setup/pull-skills.sh

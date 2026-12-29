@@ -37,6 +37,11 @@ le dépôt gagne, et un fichier local différent est d'abord sauvegardé en `.ba
 dépôt est renommé de la même façon. Aucun plugin ni outil n'est installé : la machine garde sa propre liste de
 plugins activés.
 
+[`pull-skills.sh`](pull-skills.sh) passe ensuite : il récupère la bibliothèque Skills Manager, déploie les presets
+listés en tête du script sur Claude Code, Codex et Antigravity, et retire les skills sortis de ces presets. Un skill
+déployé à la main reste en place. Il faut `skills-manager-cli` et une bibliothèque déjà restaurée
+(`skills-manager-cli git clone <url>`).
+
 Sous Linux avec systemd (WSL compris), une fois par jour et deux minutes après le démarrage :
 
 ```bash
@@ -47,6 +52,7 @@ systemctl --user enable --now ~/src/claude-code-setup/systemd/claude-code-setup.
 | Besoin | Commande |
 |---|---|
 | Synchroniser tout de suite | `~/src/claude-code-setup/pull.sh` |
+| Synchroniser les skills tout de suite | `~/src/claude-code-setup/pull-skills.sh` |
 | Voir le dernier passage | `journalctl --user -u claude-code-setup -n 20` |
 
 ## Ce que le script installe
