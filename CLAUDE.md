@@ -43,6 +43,7 @@ Three scripts work around `claude/`, a fourth handles the skills:
   so an interrupted run starts again. A push to `main` therefore changes that machine without anyone looking.
 - `pull-skills.sh` (skills backup → Linux machine) runs after `pull.sh` in the same service: pulls the Skills Manager
   library, deploys `PRESETS` to `AGENTS`, and undeploys what left those presets since the last run. Skills deployed by hand stay.
+  `EXTERNAL` skills, too big for that backup, are installed, updated and deployed from their own repository.
 
 `claude/` is generated: never edit it by hand, change the source in `~/.claude` or the filters in `sync.sh`.
 `claude/CLAUDE.md` is the exported global instruction file, not this repository's instructions.

@@ -42,6 +42,9 @@ listés en tête du script sur Claude Code, Codex et Antigravity, et retire les 
 déployé à la main reste en place. Il faut `skills-manager-cli` et une bibliothèque déjà restaurée
 (`skills-manager-cli git clone <url>`).
 
+Un skill trop gros pour cette sauvegarde (100 Mo) va dans `EXTERNAL`, en tête du script : il est installé, mis à jour et
+déployé chaque jour depuis son propre dépôt.
+
 Sous Linux avec systemd (WSL compris), une fois par jour et deux minutes après le démarrage :
 
 ```bash

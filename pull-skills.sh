@@ -5,6 +5,8 @@ set -euo pipefail
 
 PRESETS=("Default" "VCS" "pstack" "UI/UX ProMax")
 AGENTS=(claude_code codex antigravity)
+# Too big for the library backup (100 MB limit), so installed from their own repository: "name url".
+EXTERNAL=("design-taste-frontend https://github.com/Leonxlnx/taste-skill/tree/main/skills/taste-skill")
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/claude-code-setup/skills.json"
 
 agent_flags=()
@@ -32,3 +34,15 @@ done <<<"$dropped"
 
 mkdir -p "$(dirname "$STATE")"
 echo "$wanted" >"$STATE"
+
+for entry in "${EXTERNAL[@]}"; do
+	read -r name url <<<"$entry"
+	if jq -e --arg name "$name" 'any(.[]; .name == $name)' <<<"$library" >/dev/null; then
+		report="$(skills-manager-cli --json skills update "$name")"
+		jq -r --arg name "$name" '.. | objects | select(has("held_back_removals")) | "skills: \($name) update held back, local edits"' <<<"$report"
+	else
+		skills-manager-cli --json skills install "$url" >/dev/null
+		echo "skills: $name installed"
+	fi
+	skills-manager-cli --json skills deploy "$name" "${agent_flags[@]}" >/dev/null
+done
